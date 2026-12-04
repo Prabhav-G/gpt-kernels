@@ -7,28 +7,73 @@ Every rented GPU session, with its cost. The running total is reported at each m
 | Date | Provider | GPU (hardware ID) | Hours | Rate ($/h) | Cost ($) | Running total ($) | Commit | What was done |
 |---|---|---|---|---|---|---|---|---|
 
+## Cost plan
+
+Goal: the lowest total cost that still delivers every result in PLAN.md. Wall-clock time is
+not a constraint. Prices were checked in early December 2026 from third-party trackers and
+change daily; the deploy screen on the day is what counts.
+
+**One GPU type for everything: RTX 4090 (HW-1).** No A100 or H100 runs.
+
+- What matters is the cost per trained token (price ÷ tokens/s), not the hourly price. The
+  4090's dense bf16 peak (165 TFLOP/s) is about 1/6 of an H100's at about 1/7 of the price,
+  so the two cost about the same per token. The 4090 wins on rent while idle, debugging and
+  compiling, which is most of the kernel-development hours.
+- An RTX 3090 is cheaper per hour ($0.22 on RunPod community) but has about 0.43× the 4090's
+  bf16 peak (71 TFLOP/s), so it costs more per token at RunPod prices. Session 1 measures the
+  4090; the choice is re-checked against the measured tokens/s.
+- All kernel benchmarks and the main runs then use the same GPU type, which makes them
+  directly comparable. What is lost: no Hopper-specific results; PLAN.md lists the A100/H100
+  as optional ("if the budget allows").
+
+**How the rest of the saving is made:**
+
+1. All code is written and CPU-tested on the Mac; a pod runs only finished, committed scripts.
+   No editing or reading documentation on a running pod.
+2. Every session script runs unattended to the end; the pod is stopped as soon as results
+   are copied off. No volumes are kept between sessions (no storage bill).
+3. Datasets are tokenized on the Mac (free) and uploaded, not prepared on a GPU pod.
+4. Long training runs (M5) can go on an interruptible instance (Vast.ai), which is usually
+   well below on-demand. This is safe because resume is bit-exact on CPU (tests/test_train.py; on the GPU, where some kernels are not deterministic, resume is checked before any interruptible run) and a checkpoint is
+   written every 250 steps (≈131M tokens), so an interruption loses at most one interval.
+   Interactive and benchmarking sessions stay on-demand, because an interruption there wastes
+   the setup time.
+5. If Nsight Compute counters are blocked on RunPod, profiling is done in one planned
+   session on a provider that allows them, with every profile collected by one script.
+
+**Estimate (RTX 4090, about $0.27–0.34/h on-demand):** the 4090's tokens/s is not measured
+yet, so these hours assume 80k–160k tokens/s for the main runs.
+
+| Work | Hours | Cost ($) |
+|---|---|---|
+| Session 1: environment, tests, baselines | 1 | 0.35 |
+| M2: elementwise and reduction kernels, testing and benchmarks | 6–10 | 2–3.5 |
+| Profiling session (if needed elsewhere) | 1–2 | 1–2 |
+| M3: GEMM study and attention | 6–10 | 2–3.5 |
+| M4: equivalence runs | 2–4 | 1–1.5 |
+| M5: two 2.5B-token runs (custom kernels and PyTorch baseline) | 9–18 | 3–6 |
+| Reruns and mistakes (+50%) | | 5–8 |
+| **Total** | | **about $15–25** |
+
+The previous estimate ($60–125) assumed an A100/H100 for the main runs and benchmarks.
+
 ## Planned sessions
 
 ### Session 1 (M1 baselines): planned, not yet run
 
-| | Part A | Part B |
-|---|---|---|
-| GPU | RTX 4090, 24 GB (HW-1) | H100 SXM5, 80 GB (HW-2) |
-| Provider | RunPod, community cloud | RunPod |
-| Expected hours | 1.5 (stop at 2) | 0.5 (stop at 0.75) |
-| Expected rate | about $0.34/h | about $2–3/h |
-| Expected cost | about $0.70 | about $1.50 |
+- **GPU:** RTX 4090, 24 GB (HW-1), RunPod community cloud, on-demand (about $0.34/h), or the
+  cheapest reliable 4090 on Vast.ai.
+- **Expected:** 1 hour; stop at 1.5 hours. About $0.35.
 
-Work, in order (both parts run the same steps):
+Work, in order:
 
 1. `scripts/gpu/env_check.sh`: environment, clock-lock permission and whether Nsight Compute
    can read counters. If counters are blocked (`ERR_NVGPUCTRPERM`), M2–M3 profiling moves to
-   one session on a full VM elsewhere; nothing else changes.
+   one planned session elsewhere; nothing else changes.
 2. `scripts/gpu/m1_baselines.sh`: the full test suite with the GPU-only shapes, then eager and
    `torch.compile` throughput at micro-batch 8/16/32, with and without fused AdamW (12
    configurations, 30 timed steps each). Out-of-memory configurations are recorded, not retried.
 3. Copy `results/` back and stop the pod.
 
-What it decides: the micro-batch size, whether the baseline uses `torch.compile`, and
-(from the H100 tokens/s) the token budget and cost of the main run in M5. Part B can be
-skipped if the main run will not use an H100.
+What it decides: the micro-batch size, whether the baseline uses `torch.compile`, and from the
+measured tokens/s the hours and cost of the main runs.
