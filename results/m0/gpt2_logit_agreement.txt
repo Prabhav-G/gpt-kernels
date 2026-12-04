@@ -1,0 +1,3 @@
+# commit d68250b380ba208cbf67aa72b41d1ca82b0b4851 torch 2.15.0 transformers 5.26.0
+float64: inputs 2x200 random tokens (seed 0); max |diff| 2.842e-13; mean |diff| 3.429e-14; max |logit| 115.62; padded logits all zero: True
+float32: inputs 2x200 random tokens (seed 0); max |diff| 1.831e-04; mean |diff| 2.100e-05; max |logit| 115.62; padded logits all zero: True

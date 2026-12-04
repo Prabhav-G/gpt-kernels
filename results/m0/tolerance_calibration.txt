@@ -1,0 +1,35 @@
+# commit 0fc98698eaf077a316016d6e4b6189fd0eba266c dirty=False torch 2.15.0 device cpu gpu None
+# correct implementations: factor needed to pass (max over all checks)
+control gelu_fp32_formula      fp32  needs 0.938
+control gelu_fp32_formula      bf16  needs 2.78e-09
+control ln_fp32_chunked        fp32  needs 2.09
+control ln_fp32_chunked        bf16  needs 4.52e-05
+control br_other_order         fp32  needs 0.74
+control br_other_order         bf16  needs 0
+control ce_fp32_logsumexp      fp32  needs 0.0538
+control ce_fp32_logsumexp      bf16  needs 4.95e-10
+control attn_fp32_explicit     fp32  needs 1.68
+control attn_fp32_explicit     bf16  needs 4.42e-08
+# planted bugs: caught by any factor below (max over all checks)
+bug     gelu_erf               fp32  caught below 3.64e+03
+bug     gelu_erf               bf16  caught below 0.174
+bug     gelu_wrong_constant    fp32  caught below 2.44e+04
+bug     gelu_wrong_constant    bf16  caught below 3.83
+bug     ln_unbiased_var        fp32  caught below 1.12e+04
+bug     ln_unbiased_var        bf16  caught below 1.07
+bug     ln_one_pass_var        fp32  caught below 4.67e+03
+bug     ln_one_pass_var        bf16  caught below 16.4
+bug     ln_eps_outside_sqrt    fp32  caught below 79.8
+bug     ln_eps_outside_sqrt    bf16  caught below 4.46e-05
+bug     br_missing_dbias       fp32  caught below 1e+07
+bug     br_missing_dbias       bf16  caught below 616
+bug     ce_no_max_subtraction  fp32  caught below inf
+bug     ce_no_max_subtraction  bf16  caught below inf
+bug     ce_sum_not_mean        fp32  caught below 4.26e+09
+bug     ce_sum_not_mean        bf16  caught below 3.28e+09
+bug     attn_mask_off_by_one   fp32  caught below 4.25e+06
+bug     attn_mask_off_by_one   bf16  caught below 406
+bug     attn_wrong_scale       fp32  caught below 4.32e+06
+bug     attn_wrong_scale       bf16  caught below 350
+bug     attn_no_mask           fp32  caught below 6.81e+06
+bug     attn_no_mask           bf16  caught below 474
