@@ -100,7 +100,7 @@ class GPT(nn.Module):
         self, idx: torch.Tensor, targets: torch.Tensor | None = None
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
         """idx: (B, T) token ids. Returns (logits (B, T, V), mean loss or None)."""
-        B, T = idx.shape
+        _, T = idx.shape
         if T > self.cfg.block_size:
             raise ValueError(f"sequence length {T} > block size {self.cfg.block_size}")
         pos = torch.arange(T, device=idx.device)

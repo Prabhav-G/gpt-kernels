@@ -6,7 +6,8 @@ set -euo pipefail
 HW=${1:?hardware ID from docs/HARDWARE.md}; OUT=${2:?results dir}
 cd "$(dirname "$0")/../.."
 mkdir -p "$OUT"
-uv run pytest -q 2>&1 | tee "$OUT/pytest.txt"
+# a test failure is a result to record, not a reason to waste the rest of the session
+uv run pytest -q 2>&1 | tee "$OUT/pytest.txt" || echo "pytest FAILED, see pytest.txt" | tee -a "$OUT/failures.txt"
 for mode in eager compile; do
   for mb in 8 16 32; do
     for fused in "" "--fused-adamw"; do
