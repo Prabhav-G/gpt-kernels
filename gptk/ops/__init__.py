@@ -11,6 +11,8 @@ import importlib
 from collections.abc import Callable, Mapping
 
 OPS = ("gelu", "bias_residual", "layernorm", "cross_entropy", "attention")
+# Optimizer ops are registered the same way but are not part of a model's ops spec.
+OPTIM_OPS = ("adamw",)
 BACKENDS = ("torch", "cuda", "triton")
 
 _BACKEND_MODULES = {
@@ -23,7 +25,7 @@ _registry: dict[tuple[str, str], Callable] = {}
 
 
 def register(op: str, backend: str) -> Callable[[Callable], Callable]:
-    if op not in OPS:
+    if op not in OPS + OPTIM_OPS:
         raise ValueError(f"unknown op {op!r}")
     if backend not in BACKENDS:
         raise ValueError(f"unknown backend {backend!r}")
@@ -36,8 +38,8 @@ def register(op: str, backend: str) -> Callable[[Callable], Callable]:
 
 
 def get(op: str, backend: str) -> Callable:
-    if op not in OPS:
-        raise ValueError(f"unknown op {op!r}; expected one of {OPS}")
+    if op not in OPS + OPTIM_OPS:
+        raise ValueError(f"unknown op {op!r}; expected one of {OPS + OPTIM_OPS}")
     if backend not in BACKENDS:
         raise ValueError(f"unknown backend {backend!r}; expected one of {BACKENDS}")
     if (op, backend) not in _registry:

@@ -1,5 +1,7 @@
 """The references and the pass rule are themselves checked before any kernel relies on them."""
 
+import math
+
 import torch
 import torch.nn.functional as F
 
@@ -54,9 +56,12 @@ def test_pass_rule_accepts_pytorch_and_rejects_planted_errors():
     assert ref.shape == x.shape
 
 
-def test_pass_rule_floor_allows_last_place_differences_only():
-    ref = torch.linspace(-2, 2, 1000, dtype=torch.float64)
-    exact = ref.float()
-    one_ulp = torch.nextafter(exact, torch.full_like(exact, 10.0))
-    assert check(one_ulp, exact, ref).ok
-    assert not check(exact + 1e-4, exact, ref).ok
+def test_pass_rule_rounding_term():
+    ref = torch.linspace(-2, 2, 1001, dtype=torch.float64) * math.pi
+    rounded = ref.float()
+    assert check(rounded, rounded, ref).ok  # the correctly rounded answer always passes
+    exact = torch.tensor([0.5, -1.0, 2.0], dtype=torch.float64)
+    # PyTorch exact and the answer representable: the kernel must be exact as well
+    assert check(exact.float(), exact.float(), exact).ok
+    assert not check(torch.nextafter(exact.float(), torch.zeros(3)), exact.float(), exact).ok
+    assert not check(rounded + 1e-4, rounded, ref).ok

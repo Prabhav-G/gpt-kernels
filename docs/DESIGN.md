@@ -101,23 +101,20 @@ inputs** (the `D` inputs upcast to fp64), define
 A custom kernel output `y_k` passes if, for **both** measures,
 
 ```
-err(y_k) ≤ 2 · err(y_torch) + floor_D · scale
+err(y_k) ≤ 4 · err(y_torch) + err(round_D(r))
 ```
 
 where `y_torch` is PyTorch's own result in the same dtype `D` on the same inputs, against the same
-fp64 reference. Reasoning:
+fp64 reference `r`, and `round_D(r)` is the reference rounded to the output dtype. Reasoning:
 
 * The bound is relative to PyTorch's own error, so it adapts to each op's conditioning instead of
   being a guessed constant, which is what the plan requires for bf16.
-* The factor **2** allows a different but equally valid summation order (a tree reduction instead
-  of a sequential one gives a comparable, not identical, rounding error).
-* The floor covers ops where PyTorch is exact on some inputs (error 0), which would otherwise
-  demand bit-identical output. `scale = max(1, max |r|)` for `max_err` and `1` for `rel_l2`.
-
-| Dtype `D` | `floor_D` | Meaning |
-|---|---|---|
-| fp32 | 2⁻²⁰ ≈ 9.5e-7 | 8 units in the last place of fp32 (ε = 2⁻²³) |
-| bf16 | 2⁻⁷ ≈ 7.8e-3 | 1 unit in the last place of bf16 (ε = 2⁻⁷); output rounding alone gives ½ |
+* `err(round_D(r))` is the error of the correctly rounded answer, the least any implementation
+  can achieve. It lets a kernel differ from an exact PyTorch result by output rounding alone,
+  with no hand-picked constant.
+* The factor **4** was calibrated before any kernel existed (section 4.4 and the change log):
+  correct implementations written differently from PyTorch needed up to 2.09×, and the
+  subtlest planted fp32 bug is only accepted above 79.8×.
 
 For **backward passes**, the reference is fp64 autograd through the fp64 reference forward, and
 the same rule applies to every gradient (`dx`, `dγ`, `dβ`, `dbias`, `dq`, `dk`, `dv`, …).
@@ -144,9 +141,24 @@ Random inputs are drawn with a fixed seed per test case, so failures reproduce.
 
 ### 4.4 Test the tests
 
-For every major kernel, a small bug is planted on purpose (wrong index, missing
-`__syncthreads()`/barrier, off-by-one mask) and the suite must fail. The number of planted bugs
-caught is logged in `RESULTS_LOG.md`, and `git diff` must be clean afterwards.
+Before any kernel exists, `tests/test_kernel_harness.py` plugs implementations into the `cuda`
+slot of the registry and runs them through the same harness:
+
+* **11 planted bugs** (erf instead of tanh GELU, a wrong GELU constant, unbiased variance,
+  one-pass `E[x²] − E[x]²` variance, eps outside the square root, missing bias gradient, no
+  max-subtraction in the softmax, sum instead of mean, causal mask off by one, wrong attention
+  scale, no mask). Every one must be caught in fp32. In bf16, four of them change the output by
+  no more than about 4× PyTorch's own bf16 error and cannot be caught by any fair bf16
+  tolerance; the test records exactly which. This is why every kernel is also tested in fp32.
+* **5 correct controls** written differently from PyTorch (fp32 formulas, chunked sums like a
+  warp reduction, another association order, explicit softmax). Every one must pass.
+
+`scripts/calibrate_tolerance.py` prints, for each control, the factor it needs and, for each
+bug, the factor below which it is caught; its output is logged in `RESULTS_LOG.md`.
+
+Once real kernels exist, a small bug is also planted in each kernel's own source (wrong index,
+missing `__syncthreads()`/barrier, off-by-one mask) and the suite must fail. The number caught is
+logged, and `git diff` must be clean afterwards.
 
 ### 4.5 Memory checking
 
@@ -226,3 +238,4 @@ detect a changed dataset.
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-03 | Initial version | — |
+| 2026-12-03 | Pass rule (4.2): floor `floor_D · max(1, max abs r)` replaced by `err(round_D(r))`; factor 2 → 4; section 4.4 rewritten | Calibration with planted bugs and correct controls, before any kernel was written or tested. The old floor allowed about 12× PyTorch's bf16 error (bound 9.4e-2 vs PyTorch 7.8e-3 on GELU). Factor 2 rejected a correct chunked-sum fp32 LayerNorm (needed 2.09× on large-mean inputs). Approved by the project owner. Data: `results/m0/tolerance_calibration.txt` |

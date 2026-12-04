@@ -53,9 +53,21 @@ def ref_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Te
     return p @ v
 
 
-# ---------------------------------------------------------------- pass rule (DESIGN.md 4.2)
+def ref_adamw(
+    p: torch.Tensor, g: torch.Tensor, m: torch.Tensor, v: torch.Tensor, step: int,
+    lr: float, beta1: float, beta2: float, eps: float, weight_decay: float,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:  # fmt: skip
+    """One AdamW step in fp64 from the published update rule (decoupled weight decay)."""
+    p, g, m, v = p.double(), g.double(), m.double(), v.double()
+    m = beta1 * m + (1 - beta1) * g
+    v = beta2 * v + (1 - beta2) * g * g
+    m_hat = m / (1 - beta1**step)
+    v_hat = v / (1 - beta2**step)
+    p = p * (1 - lr * weight_decay) - lr * m_hat / (torch.sqrt(v_hat) + eps)
+    return p, m, v
 
-FLOOR = {torch.float32: 2.0**-20, torch.bfloat16: 2.0**-7, torch.float64: 0.0}
+
+# ---------------------------------------------------------------- pass rule (DESIGN.md 4.2)
 
 
 @dataclass
@@ -93,19 +105,23 @@ def check(
     y_torch: torch.Tensor,
     ref: torch.Tensor,
     dtype: torch.dtype | None = None,
-    factor: float = 2.0,
+    factor: float = 4.0,
 ) -> Verdict:
-    """err(kernel) <= factor * err(torch) + floor_D * scale, for max_err and rel_l2."""
+    """err(kernel) <= factor * err(torch) + err(ref rounded to D), for max_err and rel_l2.
+
+    The second term is the error of the correctly rounded answer in the output dtype D: the
+    least any implementation can achieve. It lets a kernel differ from an exact PyTorch result
+    by output rounding alone, and adds no hand-picked constant (DESIGN.md 4.2).
+    """
     if y_kernel.shape != ref.shape or y_torch.shape != ref.shape:
         raise ValueError(f"shape mismatch {y_kernel.shape} {y_torch.shape} {ref.shape}")
     dtype = dtype or y_kernel.dtype
-    floor = FLOOR[dtype]
     ek, et = error(y_kernel, ref), error(y_torch, ref)
-    scale = max(1.0, ref.double().abs().max().item()) if ref.numel() else 1.0
-    bound_max = factor * et.max_err + floor * scale
+    er = error(ref.to(dtype), ref)
+    bound_max = factor * et.max_err + er.max_err
     ok = math.isfinite(ek.max_err) and ek.max_err <= bound_max
     bound_rel = None
     if ek.rel_l2 is not None and et.rel_l2 is not None:
-        bound_rel = factor * et.rel_l2 + floor
+        bound_rel = factor * et.rel_l2 + (er.rel_l2 or 0.0)
         ok = ok and math.isfinite(ek.rel_l2) and ek.rel_l2 <= bound_rel
     return Verdict(ok, ek, et, bound_max, bound_rel)
