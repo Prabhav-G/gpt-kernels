@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Build output (CUDA extension, setuptools)
+build/
+dist/
+*.so
+*.o
+
+# Data and model files (hashes live in data/MANIFEST.md)
+data/*
+!data/MANIFEST.md
+*.bin
+*.npy
+*.pt
+*.safetensors
+checkpoints/
+runs/
+
+# Profiler output is large; summaries go in results/
+*.ncu-rep
+*.nsys-rep
+*.qdrep
+*.sqlite
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
