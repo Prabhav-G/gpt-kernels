@@ -2,7 +2,7 @@
 
 Every rented GPU session, with its cost. The running total is reported at each milestone.
 
-**Budget cap:** not yet set.
+**Budget cap:** $30 total, set by the project owner on 2026-12-04. Spending stops and the plan is revisited before any session that would take the running total past $30.
 
 | Date | Provider | GPU (hardware ID) | Hours | Rate ($/h) | Cost ($) | Running total ($) | Commit | What was done |
 |---|---|---|---|---|---|---|---|---|
