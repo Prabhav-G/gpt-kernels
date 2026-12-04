@@ -30,7 +30,10 @@ Every reported number comes from a logged run in [RESULTS_LOG.md](RESULTS_LOG.md
 | M5: main training run and evaluation | not started |
 | M6: write-up | not started |
 
-No performance or training results yet.
+No performance or training results yet. Reference points measured so far: the released GPT-2
+small weights loaded into this model reproduce the Hugging Face logits (R-001) and score
+38.2% ARC-Easy (acc_norm), 61.9% PIQA (acc_norm) and 32.6% LAMBADA with this evaluation code
+(R-004 to R-006).
 
 ## Layout
 
