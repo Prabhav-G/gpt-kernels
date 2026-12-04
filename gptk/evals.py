@@ -1,4 +1,8 @@
-"""Multiple-choice evaluation by completion log-likelihood (HellaSwag-style).
+"""Downstream evaluation: multiple choice by completion log-likelihood, and last-word
+prediction (LAMBADA). Task data and prompts are in gptk/eval_data.py; the metrics are fixed in
+docs/DESIGN.md section 8.
+
+Multiple choice:
 
 For each item the model reads `context + ending_j` for every candidate ending and scores the
 ending tokens only. Two accuracies are reported:
@@ -12,7 +16,6 @@ never take probability mass.
 
 from __future__ import annotations
 
-import json
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -37,6 +40,8 @@ class MCResult:
     acc_ci95: tuple[float, float]
     acc_norm_ci95: tuple[float, float]
     chance: float
+    correct: list[bool]  # per item, acc
+    correct_norm: list[bool]  # per item, acc_norm
 
 
 def wilson_interval(successes: int, n: int, z: float = 1.959963984540054) -> tuple[float, float]:
@@ -91,17 +96,20 @@ def ending_logprobs(
 
 def evaluate_mc(model, items: Iterable[MCItem], enc, device, log=None) -> MCResult:
     model.eval()
-    n = correct = correct_norm = 0
+    hits: list[bool] = []
+    hits_norm: list[bool] = []
     chance = 0.0
     for item in items:
         ctx, ends = encode_item(enc, item)
         s, m = ending_logprobs(model, ctx, ends, device)
-        correct += int(s.argmax().item() == item.label)
-        correct_norm += int(m.argmax().item() == item.label)
+        hits.append(s.argmax().item() == item.label)
+        hits_norm.append(m.argmax().item() == item.label)
         chance += 1.0 / len(item.endings)
-        n += 1
+        n, correct, correct_norm = len(hits), sum(hits), sum(hits_norm)
         if log and n % 1000 == 0:
             log(f"{n} items: acc {correct / n:.4f}, acc_norm {correct_norm / n:.4f}")
+    if not hits:
+        raise ValueError("no items")
     return MCResult(
         n=n,
         acc=correct / n,
@@ -109,16 +117,68 @@ def evaluate_mc(model, items: Iterable[MCItem], enc, device, log=None) -> MCResu
         acc_ci95=wilson_interval(correct, n),
         acc_norm_ci95=wilson_interval(correct_norm, n),
         chance=chance / n,
+        correct=hits,
+        correct_norm=hits_norm,
     )
 
 
-def load_hellaswag_jsonl(path) -> list[MCItem]:
-    """The published HellaSwag validation format: one JSON object per line with `ctx`,
-    `endings` (4 strings) and `label`."""
-    items = []
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                d = json.loads(line)
-                items.append(MCItem(d["ctx"], d["endings"], int(d["label"])))
-    return items
+@dataclass
+class LastWordResult:
+    n: int
+    acc: float
+    acc_ci95: tuple[float, float]
+    ppl: float  # exp of the mean (over items) negative log-likelihood of the whole last word
+    correct: list[bool]
+
+
+@torch.no_grad()
+def last_word_scores(
+    model, ctx: list[int], tgt: list[int], device, vocab_limit: int = GPT2_VOCAB
+) -> tuple[bool, float]:
+    """(greedy prediction reproduces every target token, total log-likelihood of target)."""
+    row = (ctx + tgt)[-model.cfg.block_size :]
+    n_ctx = len(row) - len(tgt)
+    if n_ctx < 1:
+        raise ValueError("target longer than the context window")
+    tok = torch.tensor([row], device=device)
+    logits, _ = model(tok)
+    lp = torch.log_softmax(logits[0, n_ctx - 1 : -1, :vocab_limit].float(), dim=-1)
+    t = tok[0, n_ctx:]
+    greedy = bool((lp.argmax(-1) == t).all().item())
+    return greedy, lp.gather(-1, t[:, None]).sum().item()
+
+
+def evaluate_last_word(model, items, enc, device, log=None) -> LastWordResult:
+    """LAMBADA: the model must predict the final word of a passage. Context and target are
+    encoded separately (the target with its leading space), so the split is on a token
+    boundary."""
+    model.eval()
+    hits: list[bool] = []
+    nll = 0.0
+    for item in items:
+        ctx = enc.encode_ordinary(item.context)
+        tgt = enc.encode_ordinary(" " + item.target)
+        ok, ll = last_word_scores(model, ctx, tgt, device)
+        hits.append(ok)
+        nll -= ll
+        n, correct = len(hits), sum(hits)
+        if log and n % 1000 == 0:
+            log(f"{n} items: acc {correct / n:.4f}, ppl {math.exp(nll / n):.2f}")
+    if not hits:
+        raise ValueError("no items")
+    return LastWordResult(n, correct / n, wilson_interval(correct, n), math.exp(nll / n), hits)
+
+
+def mcnemar_exact(a: list[bool], b: list[bool]) -> tuple[int, int, float]:
+    """Paired comparison of two models on the same items: (only a right, only b right,
+    two-sided exact p-value from the binomial distribution of the discordant pairs)."""
+    if len(a) != len(b):
+        raise ValueError("results are not on the same items")
+    n10 = sum(x and not y for x, y in zip(a, b, strict=True))
+    n01 = sum(y and not x for x, y in zip(a, b, strict=True))
+    n = n10 + n01
+    if n == 0:
+        return n10, n01, 1.0
+    k = min(n10, n01)
+    tail = sum(math.comb(n, i) for i in range(k + 1)) / 2**n
+    return n10, n01, min(1.0, 2 * tail)

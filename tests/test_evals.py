@@ -65,3 +65,18 @@ def test_evaluate_mc_counts_and_chance():
     assert r.acc == 0.25 and r.acc_norm == 0.25
     assert r.acc_ci95[0] < 0.25 < r.acc_ci95[1]
     assert not math.isnan(r.acc_norm_ci95[1])
+
+
+def test_mcnemar_exact():
+    from gptk.evals import mcnemar_exact
+
+    # 10 discordant pairs, all favouring a: p = 2 * 0.5**10
+    a = [True] * 10 + [True] * 5
+    b = [False] * 10 + [True] * 5
+    n10, n01, p = mcnemar_exact(a, b)
+    assert (n10, n01) == (10, 0) and p == pytest.approx(2 / 1024)
+    assert mcnemar_exact(a, a)[2] == 1.0
+    # balanced discordance: p = 1
+    assert mcnemar_exact([True, False], [False, True])[2] == 1.0
+    with pytest.raises(ValueError):
+        mcnemar_exact([True], [True, False])

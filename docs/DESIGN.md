@@ -233,9 +233,41 @@ number of accumulation steps and `B` the micro-batch size. Resuming therefore ne
 number, so it is exact by construction; the checkpoint also stores the seed and window count to
 detect a changed dataset.
 
+## 8. Evaluation
+
+Fixed before any model is scored. Everything here is computed by `python -m gptk.evaluate` on
+the files pinned in `gptk/eval_data.py` (downloaded from exact commits and checked by SHA-256).
+
+| Task | Split | Items | License | Prompt | Metrics |
+|---|---|---|---|---|---|
+| ARC-Easy | test | 2,376 | CC BY-SA 4.0 | `Question: {question}\nAnswer:` + ` {choice}` | acc, acc_norm |
+| PIQA | validation | 1,838 | AFL 3.0 | `Question: {goal}\nAnswer:` + ` {solution}` | acc, acc_norm |
+| LAMBADA (OpenAI version) | test | 5,153 | MIT | passage up to the last space + ` {last word}` | acc, ppl |
+
+* **Multiple choice:** every answer is scored by the log-likelihood of its tokens given the
+  prompt. `acc` picks the highest total; `acc_norm` the highest mean per answer token.
+  **`acc_norm` is the headline number** for ARC-Easy and PIQA. Normalizing by tokens differs
+  from lm-evaluation-harness (which normalizes by bytes), so published numbers are not directly
+  comparable; the comparison point is the released GPT-2 small scored by this same code.
+* **LAMBADA:** `acc` counts a passage correct only if greedy decoding reproduces every token of
+  the last word (with its leading space). `ppl = exp(mean over passages of the last word's total
+  negative log-likelihood)`. **`acc` is the headline number.**
+* **Softmax over the real vocabulary only** (the first 50,257 logits), so padded columns never
+  take probability mass. Contexts longer than 1,024 tokens keep their end.
+* **Uncertainty:** 95% Wilson intervals on every accuracy; chance level is reported with each
+  multiple-choice result (ARC-Easy averages over 3-5 answers per question; PIQA is 50%).
+* **Reference points:** the released GPT-2 small weights (loaded into this model, checked
+  against the Hugging Face implementation, R-001), and the PyTorch-baseline model trained here.
+* Models are scored in fp32. A difference between two models is called significant only if
+  a paired test on the same items (McNemar's exact test for accuracies) gives p < 0.05.
+
+HellaSwag, named in the original plan, is not used: its GitHub source was removed after a
+copyright notice concerning the WikiHow text it contains (decision recorded 2026-12-03).
+
 ## Change log
 
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-03 | Initial version | — |
+| 2026-12-03 | Section 8 added: ARC-Easy, PIQA and LAMBADA replace HellaSwag | HellaSwag's source repository was taken down after a copyright notice over its WikiHow-derived text; the project owner chose openly licensed tasks. Written before any model was scored |
 | 2026-12-03 | Pass rule (4.2): floor `floor_D · max(1, max abs r)` replaced by `err(round_D(r))`; factor 2 → 4; section 4.4 rewritten | Calibration with planted bugs and correct controls, before any kernel was written or tested. The old floor allowed about 12× PyTorch's bf16 error (bound 9.4e-2 vs PyTorch 7.8e-3 on GELU). Factor 2 rejected a correct chunked-sum fp32 LayerNorm (needed 2.09× on large-mean inputs). Approved by the project owner. Data: `results/m0/tolerance_calibration.txt` |

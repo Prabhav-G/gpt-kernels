@@ -13,8 +13,8 @@ The point of the project is measurement and verification:
    compared against a pure-PyTorch run under a pre-registered equivalence test.
 2. **Speed.** Per-kernel speed against PyTorch eager and `torch.compile`, achieved bandwidth or
    compute as a fraction of peak, and whole-run tokens/s and MFU.
-3. **A trained model.** Validation loss, HellaSwag accuracy and samples, against a PyTorch
-   baseline trained the same way.
+3. **A trained model.** Validation loss, ARC-Easy, PIQA and LAMBADA accuracy, and samples,
+   against a PyTorch baseline trained the same way.
 
 Every reported number comes from a logged run in [RESULTS_LOG.md](RESULTS_LOG.md).
 
