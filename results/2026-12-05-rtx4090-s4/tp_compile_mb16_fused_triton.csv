@@ -1,0 +1,2 @@
+mode,ops,micro_batch,seq_len,precision,fused_adamw,first_step_s,median_ms,min_ms,max_ms,runs,warmup,l2_flushed,tok_per_s_median,tok_per_s_min,tok_per_s_max,flops_per_token,hw,achieved_tflops,mfu_pct,peak_mem_gib
+compile,triton,16,1024,bf16-autocast,True,77.537,151.21765899658203,150.5945587158203,152.1090545654297,30,10,False,108347.13424819204,107712.19403610469,108795.43151965704,855383040,HW-1,92.67830106850663,56.10066650635995,13.19503927230835

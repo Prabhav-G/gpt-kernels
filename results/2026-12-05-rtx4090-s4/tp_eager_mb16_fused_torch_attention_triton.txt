@@ -1,0 +1,22 @@
+              mode: eager
+               ops: torch,attention=triton
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 1.698
+         median_ms: 172.88140869140625
+            min_ms: 171.72268676757812
+            max_ms: 173.983642578125
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 94770.16715687157
+     tok_per_s_min: 94169.7722683498
+     tok_per_s_max: 95409.64160533597
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 81.06479368395296
+           mfu_pct: 49.07069835590373
+      peak_mem_gib: 17.8000807762146
+wrote results/2026-12-05-rtx4090-s4/tp_eager_mb16_fused_torch_attention_triton.csv

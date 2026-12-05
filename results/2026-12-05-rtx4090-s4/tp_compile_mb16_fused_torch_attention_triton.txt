@@ -1,0 +1,22 @@
+              mode: compile
+               ops: torch,attention=triton
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 87.389
+         median_ms: 133.6110076904297
+            min_ms: 132.64991760253906
+            max_ms: 135.9831085205078
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 122624.62714120788
+     tok_per_s_min: 120485.55278855906
+     tok_per_s_max: 123513.08086818137
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 104.89102634291291
+           mfu_pct: 63.493357350431545
+      peak_mem_gib: 11.660921096801758
+wrote results/2026-12-05-rtx4090-s4/tp_compile_mb16_fused_torch_attention_triton.csv

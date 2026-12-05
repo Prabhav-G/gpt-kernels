@@ -1,0 +1,16 @@
+M4 equivalence analysis (docs/M4_EQUIVALENCE.md), runs in results/2026-12-05-rtx4090-s3/m4, results/2026-12-05-rtx4090-s4/m4
+
+Final validation loss (step 199):
+    torch: s1 6.18406, s2 6.09458, s3 6.12393
+     cuda: s1 6.17188, s2 6.10070, s3 6.11693
+   triton: s1 6.16028, s2 6.11181, s3 6.12574
+
+Primary endpoint (paired by seed, backend - torch):
+  cuda: mean diff -0.00435 nats, sd 0.00943, 90% CI [-0.02025, +0.01155] vs margin +/-0.02: NOT SHOWN EQUIVALENT
+  triton: mean diff -0.00158 nats, sd 0.02071, 90% CI [-0.03650, +0.03334] vs margin +/-0.02: NOT SHOWN EQUIVALENT
+
+Secondary (descriptive, no decision): mean paired difference by step
+  cuda: step 49: -0.01514 (n=3); step 99: +0.00250 (n=3); step 149: -0.00482 (n=3); step 199: -0.00435 (n=3)
+  triton: step 49: -0.01063 (n=3); step 99: +0.00112 (n=3); step 149: -0.00064 (n=3); step 199: -0.00158 (n=3)
+  seed-to-seed sd of the torch final loss: 0.04562 (n=3)
+  run-to-run floor (torch s1 repeated): -0.01353

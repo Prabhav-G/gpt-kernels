@@ -1,0 +1,11 @@
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+attention    torch  forward    0.2468 ms   104.4 TFLOP/s  63.2% of peak
+attention    torch backward    0.9533 ms    67.6 TFLOP/s  40.9% of peak
+attention  compile  forward    0.2468 ms   104.4 TFLOP/s  63.2% of peak
+attention  compile backward    0.9917 ms    65.0 TFLOP/s  39.3% of peak
+attention     cuda  forward    0.3154 ms    81.7 TFLOP/s  49.5% of peak
+attention     cuda backward    1.2759 ms    50.5 TFLOP/s  30.6% of peak
+attention   triton  forward    0.2314 ms   111.4 TFLOP/s  67.4% of peak
+attention   triton backward    1.1228 ms    57.4 TFLOP/s  34.7% of peak
+wrote results/2026-12-05-rtx4090-s4/attention.csv

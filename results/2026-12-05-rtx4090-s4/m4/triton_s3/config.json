@@ -1,0 +1,81 @@
+{
+  "train": {
+    "data_dir": "data/fineweb_edu",
+    "out_dir": "runs/m4/triton_s3",
+    "seed": 3,
+    "micro_batch": 16,
+    "seq_len": 1024,
+    "batch_tokens": 524288,
+    "max_steps": 200,
+    "stop_at": null,
+    "warmup_steps": 20,
+    "lr": 0.0006,
+    "min_lr_frac": 0.1,
+    "weight_decay": 0.1,
+    "beta1": 0.9,
+    "beta2": 0.95,
+    "eps": 1e-08,
+    "grad_clip": 1.0,
+    "val_every": 50,
+    "val_windows": 4096,
+    "ckpt_every": 0,
+    "device": "auto",
+    "precision": "auto",
+    "compile": false,
+    "ops": "triton",
+    "fused_adamw": false,
+    "adamw_backend": "triton",
+    "model": {}
+  },
+  "model": {
+    "vocab_size": 50304,
+    "block_size": 1024,
+    "n_layer": 12,
+    "n_head": 12,
+    "n_embd": 768,
+    "ln_eps": 1e-05,
+    "init_std": 0.02
+  },
+  "data": {
+    "train": {
+      "windows": 2529290,
+      "seq_len": 1024,
+      "shard_tokens": [
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        100000000,
+        90000000
+      ]
+    },
+    "val": {
+      "windows": 9765,
+      "seq_len": 1024,
+      "shard_tokens": [
+        10000000
+      ]
+    },
+    "seed": 3
+  }
+}

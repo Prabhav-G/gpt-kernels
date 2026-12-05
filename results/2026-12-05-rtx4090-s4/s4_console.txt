@@ -1,0 +1,31 @@
+== start 37f1d0b 05:40:52
+== env_check exit 0 05:40:58
+== data exit 0 06:12:19
+== m3 exit 0 06:49:19
+== M4 arms: torch cuda triton 06:49:19
+== verify data 06:49:19
+27/27 shards match the manifest
+== run cuda_s3 06:49:40
+== done cuda_s3: {"step": 199, "loss": 6.068758010864258, "lr": 6.004112230777436e-05, "grad_norm": 0.3312174677848816, "dt": 4.51575962966308, "tok_per_s": 116101.83955675183,  07:05:42
+== run triton_s3 07:05:42
+== done triton_s3: {"step": 199, "loss": 6.0777692794799805, "lr": 6.004112230777436e-05, "grad_norm": 0.35704630613327026, "dt": 4.370976451318711, "tok_per_s": 119947.5691162380 07:21:14
+== run torch_s1_repeat 07:21:14
+== done torch_s1_repeat: {"step": 199, "loss": 6.12941312789917, "lr": 6.004112230777436e-05, "grad_norm": 0.2634175717830658, "dt": 4.1270667891949415, "tok_per_s": 127036.47088354288, 07:37:09
+== analysis 07:37:09
+M4 equivalence analysis (docs/M4_EQUIVALENCE.md), runs in results/2026-12-05-rtx4090-s4/m4
+
+Final validation loss (step 199):
+    torch: s1 missing, s2 missing, s3 missing
+     cuda: s1 missing, s2 missing, s3 6.11693
+   triton: s1 missing, s2 missing, s3 6.12574
+
+Primary endpoint (paired by seed, backend - torch):
+  cuda: incomplete (an arm is missing a run); NOT SHOWN EQUIVALENT
+  triton: incomplete (an arm is missing a run); NOT SHOWN EQUIVALENT
+
+Secondary (descriptive, no decision): mean paired difference by step
+  cuda: step 49: n/a; step 99: n/a; step 149: n/a; step 199: n/a
+  triton: step 49: n/a; step 99: n/a; step 149: n/a; step 199: n/a
+== done 07:37:09
+== m4 exit 0 07:37:09
+== SESSION3 DONE 07:37:09

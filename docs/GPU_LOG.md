@@ -11,6 +11,7 @@ Every rented GPU session, with its cost. The running total is reported at each m
 | 2026-12-05 | Runpod (Secure Cloud, US-NC-1) | RTX 4090 (HW-1) | 0.38 (00:15–00:38 UTC) | 0.89 | 0.29 | 0.29 | 54135b0 → ba2fd67 | Session 1 (M1 baselines, R-007, R-008) and, on the same pod, M2 CUDA/Triton kernel tests, sanitizers, planted bugs and benchmarks (R-009 to R-013) |
 | 2026-12-05 | Runpod (Secure Cloud, EU-RO-1) | RTX 4090 (HW-1) | 0.46 (01:38–02:06 UTC) | 0.89 | 0.40 | 0.69 | 8d7e2a8 | Session 2: M3 verification (R-015 to R-020), resume rehearsal (R-021), data rebuilt on the pod (R-022). Secure Cloud because no Community 4090 on a CUDA 13 host was free for about 1 h of checks (owner's decision). M4 not run: the owner chose to run it later on Community Cloud. Cost = balance drop $9.66 → $9.26 read right after deletion |
 | 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.196.11, CUDA 13.0) | 2.37 (03:08–05:30 UTC) | 0.34 | 0.79 | 1.48 | 75c6257 | Session 3: M3 re-verified for the rewritten CUDA attention (R-024, R-025), data rebuilt and verified, M4 runs 7 of 10 (R-026) before the GPU failed at 05:22 UTC (CUDA initialisation error). Pod started automatically when one was free (owner's instruction) and deleted after the failure. Cost = balance drop $9.24 → $8.45 read right after deletion |
+| 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.126.09, CUDA 13.0) | 2.0 (05:37–07:38 UTC), plus two pods of about 2 min each | 0.34 | 0.73 | 2.21 | 37f1d0b | Session 4: M3 re-verified on the new host with clean benchmarks (R-027), then the 3 M4 runs lost in session 3 (cuda_s3, triton_s3, torch_s1_repeat; deviation approved by the owner) and the final M4 analysis (R-028). The first two pods landed on the host that failed in session 3 (CUDA initialisation error) and were deleted at once; the third was placed with at least 32 vCPUs per GPU to avoid that host. Cost = balance drop $8.45 → $7.73 read right after deletion, including the two short pods |
 
 ## Cost plan
 
@@ -135,3 +136,18 @@ measured tokens/s the hours and cost of the main runs.
   time). M4: 7 of 10 runs finished, each 15–16 minutes; at 05:22 UTC CUDA stopped initialising on
   the host, so cuda_s3, triton_s3 and torch_s1_repeat did not run (R-026). Lesson: the data
   rebuild must finish before benchmarks start.
+
+### Session 4 (rerun the 3 lost M4 runs): done
+
+- **GPU:** RTX 4090 (HW-1), Community Cloud at $0.34/h, started automatically when one was free
+  (owner's instruction); the owner approved rerunning the three lost runs (deviation in
+  docs/M4_EQUIVALENCE.md).
+- **Work:** `M4_RUNS="cuda_s3 triton_s3 torch_s1_repeat" scripts/gpu/session3.sh <results>`: data
+  rebuild first (in the foreground), then all of M3 (required in the same session as M4), then the
+  three runs and the analysis over both sessions' results.
+- **Outcome:** 2.0 h and $0.73 including two pods on the broken host from session 3 that were
+  deleted within about 2 minutes each. The new host was shared and heavily loaded: the data
+  rebuild took 31 minutes and pytest 19 minutes (4 minutes in session 3), but training ran at the
+  usual speed (about 16 minutes per run, as in session 3). M3 passed in full and the
+  benchmarks ran with nothing else of ours running (R-027). Final M4 verdict: neither custom
+  backend shown equivalent within ±0.02 nats with 3 seeds (R-028).
