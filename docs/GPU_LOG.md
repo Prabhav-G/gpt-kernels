@@ -168,3 +168,15 @@ measured tokens/s the hours and cost of the main runs.
 - **Interruptions:** checkpoints every 250 steps; the results directory is copied off about
   every 10 minutes and the current checkpoint about every hour, so a lost host costs at most
   about 1 h and the run resumes on a new pod (resume is checked in R-021 and again this session).
+- **Change before start (2026-12-05, 08:49 UTC):** no working Community 4090 could be had. In
+  about 45 minutes of checks one was taken before the pod could be created and the two that
+  were created were on hosts where CUDA does not
+  initialise ("CUDA unknown error"; drivers 580.196.07 and 580.178.04, 144 and 152 cores); both
+  were deleted about 2 minutes after creation. The owner then asked for anything that works,
+  weighing price over time. The runs go on a **Community RTX 3090 (HW-2) at $0.22/h**. The
+  3090 has not been timed for this model; its speed is read from the first training steps and
+  the session is stopped and revisited if the projected total passes $7 (the prepaid balance is
+  $7.71). Both arms run on the same 3090, so the baseline-versus-CUDA comparison is on one
+  machine; no M5 number is compared with a 4090 number. The custom kernels were verified on
+  the 4090 (sm_89) only; the full test suite runs first on the 3090 (sm_86) and gates the CUDA
+  arm as before.
