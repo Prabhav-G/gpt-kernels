@@ -1,0 +1,16 @@
+# Bugs planted in a copy of scripts/emulate_attention_tc.py (commit 05e1a41), one at a time; each should FAIL
+== no_rescale
+T=80 D=32 -> FAIL
+T=64 D=64 -> OK
+T=130 D=64 -> FAIL
+T=17 D=32 -> OK
+== dkdv_skip_diag_tile
+T=80 D=32 -> FAIL
+T=64 D=64 -> FAIL
+T=130 D=64 -> FAIL
+T=17 D=32 -> FAIL
+== dq_key_column_off_by_one
+T=80 D=32 -> FAIL
+T=64 D=64 -> FAIL
+T=130 D=64 -> FAIL
+T=17 D=32 -> FAIL

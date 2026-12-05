@@ -1,0 +1,6 @@
+# uv run python scripts/emulate_attention_tc.py  (commit 05e1a41, Mac CPU, HW-0)
+B=1 H=2 T=80 D=32 seed=0: o 1.97e-03 (bf16 rounding 1.6e-03) lse 8.04e-08 (bf16 rounding 0.0e+00) dq 3.92e-03 (bf16 rounding 2.4e-03) dk 4.30e-03 (bf16 rounding 2.3e-03) dv 3.14e-03 (bf16 rounding 2.3e-03) -> OK
+B=1 H=1 T=64 D=64 seed=1: o 1.44e-03 (bf16 rounding 1.3e-03) lse 7.32e-08 (bf16 rounding 0.0e+00) dq 4.42e-03 (bf16 rounding 2.7e-03) dk 5.78e-03 (bf16 rounding 2.0e-03) dv 2.66e-03 (bf16 rounding 2.1e-03) -> OK
+B=2 H=1 T=130 D=64 seed=2: o 2.55e-03 (bf16 rounding 1.8e-03) lse 7.18e-08 (bf16 rounding 0.0e+00) dq 2.85e-03 (bf16 rounding 1.9e-03) dk 3.56e-03 (bf16 rounding 2.0e-03) dv 2.57e-03 (bf16 rounding 1.7e-03) -> OK
+B=1 H=1 T=17 D=32 seed=3: o 1.74e-03 (bf16 rounding 1.7e-03) lse 6.13e-08 (bf16 rounding 0.0e+00) dq 4.26e-03 (bf16 rounding 2.1e-03) dk 3.87e-03 (bf16 rounding 2.3e-03) dv 2.41e-03 (bf16 rounding 2.2e-03) -> OK
+exit 0
