@@ -1,0 +1,10 @@
+OK  shard_0020.bin
+OK  shard_0021.bin
+OK  shard_0022.bin
+OK  shard_0023.bin
+OK  shard_0024.bin
+OK  shard_0025.bin
+OK  shard_0026.bin
+27/27 shards match the manifest
+
+[exited with code 0]

@@ -63,10 +63,16 @@ def run(fn, inputs: list[torch.Tensor], grad_out: torch.Tensor | None):
     return y.detach(), grads
 
 
-def assert_matches(op, backend, ref_fn, inputs, grad_out, extra=()):
-    """Compare backend vs torch vs fp64 reference for the output and all gradients."""
+def assert_matches(op, backend, ref_fn, inputs, grad_out, extra=(), wrap=None):
+    """Compare backend vs torch vs fp64 reference for the output and all gradients.
+
+    `wrap`, if given, turns each of the three functions into the one that is tested (for
+    example, to call it on views of the inputs).
+    """
     kfn = backend_fn(op, backend)
     tfn = ops.get(op, "torch")
+    if wrap is not None:
+        kfn, tfn, ref_fn = wrap(kfn), wrap(tfn), wrap(ref_fn)
     yk, gk = run(lambda *a: kfn(*a, *extra), inputs, grad_out)
     yt, gt = run(lambda *a: tfn(*a, *extra), inputs, grad_out)
     ref_in = [t.detach().double().requires_grad_(True) if t.is_floating_point() else t
@@ -229,6 +235,30 @@ def test_attention_large_scores(backend, dtype):
     v = randn(*shape, dtype=dtype, seed=3)
     g = randn(*shape, dtype=dtype, seed=4)
     assert_matches("attention", backend, ref_attention, [q, k, v], g)
+
+
+def _heads_of_qkv(n_head: int):
+    """Call attention on q, k, v made as the model makes them: strided head views of one
+    (B, T, 3C) projection, with output (B, H, T, D)."""
+
+    def wrap(fn):
+        def f(qkv):
+            B, T, C3 = qkv.shape
+            q, k, v = qkv.split(C3 // 3, dim=-1)
+            return fn(*(t.view(B, T, n_head, -1).transpose(1, 2) for t in (q, k, v)))
+
+        return f
+
+    return wrap
+
+
+@pytest.mark.parametrize("dtype", DTYPES, ids=DTYPE_IDS)
+@pytest.mark.parametrize("bthd", [(2, 129, 4, 64), (1, 70, 2, 32)], ids=str)
+def test_attention_model_layout(backend, dtype, bthd):
+    B, T, H, D = bthd
+    qkv = randn(B, T, 3 * H * D, dtype=dtype, seed=1)
+    g = randn(B, H, T, D, dtype=dtype, seed=4)
+    assert_matches("attention", backend, ref_attention, [qkv], g, wrap=_heads_of_qkv(H))
 
 
 # ---------------------------------------------------------------- AdamW

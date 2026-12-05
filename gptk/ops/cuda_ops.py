@@ -70,6 +70,14 @@ class _CudaKernels:
     def layernorm_bwd(dy, x, w, mean, rstd):
         return tuple(_ext.layernorm_bwd(dy, x, w, mean, rstd))
 
+    @staticmethod
+    def attention_fwd(q, k, v):
+        return tuple(_ext.attention_fwd(q, k, v))
+
+    @staticmethod
+    def attention_bwd(q, k, v, o, dout, lse):
+        return tuple(_ext.attention_bwd(q, k, v, o, dout, lse))
+
     def _adamw_table(self, params, grads, ms, vs):
         """Device table of tensor pointers, rebuilt only when any pointer changes."""
         key = tuple((t.data_ptr(), t.numel()) for t in (*params, *grads, *ms, *vs))

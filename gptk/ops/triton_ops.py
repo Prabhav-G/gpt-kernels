@@ -268,6 +268,145 @@ def _adamw(table_ptr, chunk_tensor_ptr, chunk_begin_ptr, decay, w1, beta2, w2, b
         tl.store(v_ptr + offs, v, mask=mask)
 
 
+# ---------------------------------------------------------------- attention
+# FlashAttention-2 style, causal. q, k, v share strides (sb, sh, st) with unit stride in the
+# last dimension; o, dout, dq, dk, dv are contiguous (B, H, T, D); lse and delta are fp32.
+# Products run on tensor cores for bf16 (P and dS rounded to bf16 first, as in the CUDA path);
+# fp32 inputs use input_precision="ieee" so that no TF32 rounding is introduced.
+
+
+@triton.jit
+def _attn_fwd(q_ptr, k_ptr, v_ptr, o_ptr, lse_ptr, H, T, sb, sh, st, scale,
+              D: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, PREC: tl.constexpr):  # fmt: skip
+    pid_m = tl.program_id(0)
+    bh = tl.program_id(1)
+    base = (bh // H).to(tl.int64) * sb + (bh % H).to(tl.int64) * sh
+    offs_m = pid_m * BM + tl.arange(0, BM)
+    offs_d = tl.arange(0, D)
+    row_ok = offs_m < T
+    q = tl.load(q_ptr + base + offs_m[:, None] * st + offs_d[None, :], mask=row_ok[:, None],
+                other=0.0)  # fmt: skip
+    m_i = tl.full([BM], float("-inf"), tl.float32)
+    l_i = tl.zeros([BM], tl.float32)
+    acc = tl.zeros([BM, D], tl.float32)
+    hi = tl.minimum((pid_m + 1) * BM, T)  # causal: no key past the block's last row
+    for start_n in range(0, hi, BN):
+        offs_n = start_n + tl.arange(0, BN)
+        col_ok = offs_n < T
+        kv_off = base + offs_n[:, None] * st + offs_d[None, :]
+        k = tl.load(k_ptr + kv_off, mask=col_ok[:, None], other=0.0)
+        v = tl.load(v_ptr + kv_off, mask=col_ok[:, None], other=0.0)
+        s = tl.dot(q, tl.trans(k), input_precision=PREC) * scale
+        live = (offs_n[None, :] <= offs_m[:, None]) & col_ok[None, :]
+        s = tl.where(live, s, float("-inf"))
+        m_new = tl.maximum(m_i, tl.max(s, 1))
+        m_new = tl.where(m_new == float("-inf"), 0.0, m_new)  # rows past T: all masked
+        p = tl.exp(s - m_new[:, None])
+        alpha = tl.exp(m_i - m_new)
+        l_i = l_i * alpha + tl.sum(p, 1)
+        acc = acc * alpha[:, None] + tl.dot(p.to(v.dtype), v, input_precision=PREC)
+        m_i = m_new
+    out = (bh.to(tl.int64) * T + offs_m[:, None]) * D + offs_d[None, :]
+    tl.store(o_ptr + out, (acc / l_i[:, None]).to(o_ptr.dtype.element_ty), mask=row_ok[:, None])
+    tl.store(lse_ptr + bh.to(tl.int64) * T + offs_m, m_i + tl.log(l_i), mask=row_ok)
+
+
+@triton.jit
+def _attn_delta(o_ptr, do_ptr, delta_ptr, rows, D: tl.constexpr, BR: tl.constexpr):
+    offs_r = tl.program_id(0).to(tl.int64) * BR + tl.arange(0, BR)
+    offs_d = tl.arange(0, D)
+    mask = (offs_r < rows)[:, None]
+    off = offs_r[:, None] * D + offs_d[None, :]
+    o = tl.load(o_ptr + off, mask=mask, other=0.0).to(tl.float32)
+    do = tl.load(do_ptr + off, mask=mask, other=0.0).to(tl.float32)
+    tl.store(delta_ptr + offs_r, tl.sum(o * do, 1), mask=offs_r < rows)
+
+
+@triton.jit
+def _attn_bwd_dkdv(q_ptr, k_ptr, v_ptr, do_ptr, lse_ptr, delta_ptr, dk_ptr, dv_ptr, H, T, sb,
+                   sh, st, scale, D: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr,
+                   PREC: tl.constexpr):  # fmt: skip
+    """One program per key block; walks the query blocks from the diagonal down."""
+    pid_n = tl.program_id(0)
+    bh = tl.program_id(1)
+    base = (bh // H).to(tl.int64) * sb + (bh % H).to(tl.int64) * sh
+    obase = bh.to(tl.int64) * T
+    offs_n = pid_n * BN + tl.arange(0, BN)
+    offs_d = tl.arange(0, D)
+    col_ok = offs_n < T
+    kv_off = base + offs_n[:, None] * st + offs_d[None, :]
+    k = tl.load(k_ptr + kv_off, mask=col_ok[:, None], other=0.0)
+    v = tl.load(v_ptr + kv_off, mask=col_ok[:, None], other=0.0)
+    dk = tl.zeros([BN, D], tl.float32)
+    dv = tl.zeros([BN, D], tl.float32)
+    lo = (pid_n * BN) // BM * BM
+    for start_m in range(lo, T, BM):
+        offs_m = start_m + tl.arange(0, BM)
+        row_ok = offs_m < T
+        q = tl.load(q_ptr + base + offs_m[:, None] * st + offs_d[None, :], mask=row_ok[:, None],
+                    other=0.0)  # fmt: skip
+        do = tl.load(do_ptr + (obase + offs_m[:, None]) * D + offs_d[None, :],
+                     mask=row_ok[:, None], other=0.0)  # fmt: skip
+        lse = tl.load(lse_ptr + obase + offs_m, mask=row_ok, other=0.0)
+        delta = tl.load(delta_ptr + obase + offs_m, mask=row_ok, other=0.0)
+        s_t = tl.dot(k, tl.trans(q), input_precision=PREC) * scale  # (BN, BM)
+        live = (offs_m[None, :] >= offs_n[:, None]) & row_ok[None, :] & col_ok[:, None]
+        p_t = tl.where(live, tl.exp(s_t - lse[None, :]), 0.0)
+        dv += tl.dot(p_t.to(do.dtype), do, input_precision=PREC)
+        dp_t = tl.dot(v, tl.trans(do), input_precision=PREC)
+        ds_t = p_t * (dp_t - delta[None, :])
+        dk += tl.dot(ds_t.to(q.dtype), q, input_precision=PREC)
+    out = (obase + offs_n[:, None]) * D + offs_d[None, :]
+    tl.store(dk_ptr + out, (dk * scale).to(dk_ptr.dtype.element_ty), mask=col_ok[:, None])
+    tl.store(dv_ptr + out, dv.to(dv_ptr.dtype.element_ty), mask=col_ok[:, None])
+
+
+@triton.jit
+def _attn_bwd_dq(q_ptr, k_ptr, v_ptr, do_ptr, lse_ptr, delta_ptr, dq_ptr, H, T, sb, sh, st,
+                 scale, D: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr,
+                 PREC: tl.constexpr):  # fmt: skip
+    """One program per query block; walks the key blocks up to the diagonal."""
+    pid_m = tl.program_id(0)
+    bh = tl.program_id(1)
+    base = (bh // H).to(tl.int64) * sb + (bh % H).to(tl.int64) * sh
+    obase = bh.to(tl.int64) * T
+    offs_m = pid_m * BM + tl.arange(0, BM)
+    offs_d = tl.arange(0, D)
+    row_ok = offs_m < T
+    q = tl.load(q_ptr + base + offs_m[:, None] * st + offs_d[None, :], mask=row_ok[:, None],
+                other=0.0)  # fmt: skip
+    do = tl.load(do_ptr + (obase + offs_m[:, None]) * D + offs_d[None, :], mask=row_ok[:, None],
+                 other=0.0)  # fmt: skip
+    lse = tl.load(lse_ptr + obase + offs_m, mask=row_ok, other=0.0)
+    delta = tl.load(delta_ptr + obase + offs_m, mask=row_ok, other=0.0)
+    dq = tl.zeros([BM, D], tl.float32)
+    hi = tl.minimum((pid_m + 1) * BM, T)
+    for start_n in range(0, hi, BN):
+        offs_n = start_n + tl.arange(0, BN)
+        col_ok = offs_n < T
+        kv_off = base + offs_n[:, None] * st + offs_d[None, :]
+        k = tl.load(k_ptr + kv_off, mask=col_ok[:, None], other=0.0)
+        v = tl.load(v_ptr + kv_off, mask=col_ok[:, None], other=0.0)
+        s = tl.dot(q, tl.trans(k), input_precision=PREC) * scale
+        live = (offs_n[None, :] <= offs_m[:, None]) & col_ok[None, :] & row_ok[:, None]
+        p = tl.where(live, tl.exp(s - lse[:, None]), 0.0)
+        dp = tl.dot(do, tl.trans(v), input_precision=PREC)
+        ds = p * (dp - delta[:, None])
+        dq += tl.dot(ds.to(k.dtype), k, input_precision=PREC)
+    out = (obase + offs_m[:, None]) * D + offs_d[None, :]
+    tl.store(dq_ptr + out, (dq * scale).to(dq_ptr.dtype.element_ty), mask=row_ok[:, None])
+
+
+def _attn_config(q: torch.Tensor) -> dict:
+    D = q.shape[-1]
+    if D not in (32, 64, 128):
+        raise ValueError("head size must be 32, 64 or 128")
+    fp32 = q.dtype == torch.float32
+    block = 32 if D * q.element_size() > 256 else 64  # fp32 with D=128: smaller tiles
+    return {"D": D, "BM": block, "BN": block, "PREC": "ieee" if fp32 else "tf32",
+            "num_warps": 4, "num_stages": 2}  # fmt: skip
+
+
 # ---------------------------------------------------------------- the kernel set
 
 
@@ -344,6 +483,38 @@ class _TritonKernels:
         d = torch.empty_like(logits)
         _ce_bwd[(rows,)](logits, targets, lse, dloss, d, rows, V, BLOCK=_CE_BLOCK, num_warps=8)
         return d
+
+    @staticmethod
+    def attention_fwd(q, k, v):
+        B, H, T, D = q.shape
+        cfg = _attn_config(q)
+        o = torch.empty((B, H, T, D), device=q.device, dtype=q.dtype)
+        lse = torch.empty((B, H, T), device=q.device, dtype=torch.float32)
+        if o.numel():
+            sb, sh, st, _ = q.stride()
+            grid = (triton.cdiv(T, cfg["BM"]), B * H)
+            _attn_fwd[grid](q, k, v, o, lse, H, T, sb, sh, st, D**-0.5, **cfg)
+        return o, lse
+
+    @staticmethod
+    def attention_bwd(q, k, v, o, dout, lse):
+        B, H, T, D = q.shape
+        cfg = _attn_config(q)
+        dq, dk, dv = (torch.empty((B, H, T, D), device=q.device, dtype=q.dtype) for _ in "qkv")
+        if not dq.numel():
+            return dq, dk, dv
+        rows = B * H * T
+        delta = torch.empty_like(lse)
+        _attn_delta[(triton.cdiv(rows, 32),)](o, dout, delta, rows, D=D, BR=32)
+        sb, sh, st, _ = q.stride()
+        scale = D**-0.5
+        _attn_bwd_dkdv[(triton.cdiv(T, cfg["BN"]), B * H)](
+            q, k, v, dout, lse, delta, dk, dv, H, T, sb, sh, st, scale, **cfg
+        )
+        _attn_bwd_dq[(triton.cdiv(T, cfg["BM"]), B * H)](
+            q, k, v, dout, lse, delta, dq, H, T, sb, sh, st, scale, **cfg
+        )
+        return dq, dk, dv
 
     def _tables(self, params, grads, ms, vs):
         key = tuple((t.data_ptr(), t.numel()) for t in (*params, *grads, *ms, *vs))

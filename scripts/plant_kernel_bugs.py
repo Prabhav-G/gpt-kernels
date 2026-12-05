@@ -51,12 +51,46 @@ BUGS = [
      "(bias_residual or layernorm) and triton"),
     ("triton_adamw_wrong_momentum", "gptk/ops/triton_ops.py",
      "m = m0 + w1 * (g - m0)", "m = m0 + w1 * g", "adamw and triton"),
+    # attention (M3): SIMT path (fp32, D = 128), tensor-core path (bf16, D = 32/64), Triton
+    ("cuda_attn_simt_skip_diag", "csrc/attention.cu",
+     "for (int j = 0; j <= i; ++j) {  // causal: keys 0..i",
+     "for (int j = 0; j < (i > 0 ? i : 1); ++j) {", "attention and cuda"),
+    ("cuda_attn_simt_dq_no_scale", "csrc/attention.cu",
+     "store_f(dqi, lane + e * kWarpSize, acc[e] * scale);",
+     "store_f(dqi, lane + e * kWarpSize, acc[e]);", "attention and cuda"),
+    ("cuda_attn_delta_zero", "csrc/attention.cu",
+     "if (lane == 0) delta[row] = acc;", "if (lane == 0) delta[row] = 0.0f;",
+     "attention and cuda"),
+    ("cuda_attn_tc_no_rescale", "csrc/attention_tc.cu",
+     "for (int c = 0; c < D / 2; ++c) sm.o[w][r][(lane & 1) * (D / 2) + c] *= alpha;",
+     "for (int c = 0; c < 0; ++c) {}", "attention and cuda"),
+    ("cuda_attn_tc_dkdv_skip_diag_tile", "csrc/attention_tc.cu",
+     "for (int it = k0 / kBr; it < n_qt; ++it)", "for (int it = k0 / kBr + 1; it < n_qt; ++it)",
+     "attention and cuda"),
+    ("triton_attn_no_rescale", "gptk/ops/triton_ops.py",
+     "acc = acc * alpha[:, None] + tl.dot(", "acc = acc + tl.dot(", "attention and triton"),
+    ("triton_attn_dkdv_skip_diag_tile", "gptk/ops/triton_ops.py",
+     "lo = (pid_n * BN) // BM * BM", "lo = (pid_n * BN) // BM * BM + BM",
+     "attention and triton"),
+    ("triton_attn_dq_strict_mask", "gptk/ops/triton_ops.py",
+     "live = (offs_n[None, :] <= offs_m[:, None]) & col_ok[None, :] & row_ok[:, None]",
+     "live = (offs_n[None, :] < offs_m[:, None]) & col_ok[None, :] & row_ok[:, None]",
+     "attention and triton"),
+    # GEMM study (tests/test_gemm.py)
+    ("cuda_gemm_reg_drop_k_tile", "csrc/gemm.cu",
+     "for (int k0 = 0; k0 < K; k0 += kRK) {", "for (int k0 = 0; k0 < K - kRK; k0 += kRK) {",
+     "gemm and cuda_reg"),
+    ("cuda_gemm_tc_wrong_b_fragment", "csrc/gemm.cu",
+     "fb[j][1] = *reinterpret_cast<const uint32_t*>(&bs[n][col + 8]);",
+     "fb[j][1] = *reinterpret_cast<const uint32_t*>(&bs[n][col]);", "gemm and cuda_tc"),
+    ("triton_gemm_drop_last_k", "gptk/gemm.py",
+     "k_ok = offs_k + k0 < K", "k_ok = offs_k + k0 < K - 1", "gemm and triton"),
 ]  # fmt: skip
 
 
 def run_tests(expr: str) -> tuple[int, str]:
     p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider",
-                        "tests/test_kernels.py", "-k", expr], cwd=ROOT, capture_output=True,
+                        "tests", "-k", expr], cwd=ROOT, capture_output=True,
                        text=True)  # fmt: skip
     tail = [l for l in p.stdout.splitlines() if "passed" in l or "failed" in l or "error" in l]
     return p.returncode, (tail[-1] if tail else p.stdout[-300:])

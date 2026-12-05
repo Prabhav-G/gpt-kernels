@@ -44,6 +44,27 @@ void cross_entropy_bwd(const void* logits, const int64_t* targets, const float* 
                        const float* dloss, void* dlogits, int64_t rows, int V, DType t,
                        cudaStream_t s);
 
+// ---- causal attention, q/k/v (B, H, T, D) with D in {32, 64, 128}.
+// q, k and v share one layout: element (b, h, t, d) is at b*sb + h*sh + t*st + d (so the
+// model's strided views of one qkv projection can be read without a copy). o, do, dq, dk, dv
+// are contiguous (B, H, T, D); lse and delta are fp32 (B, H, T).
+struct AttnShape {
+  int B, H, T, D;
+  int64_t sb, sh, st;
+};
+void attention_fwd(const void* q, const void* k, const void* v, void* o, float* lse,
+                   AttnShape s, DType t, cudaStream_t stream);
+// delta (scratch, B*H*T floats) = rowsum(do * o); then dq, dk, dv. Deterministic (no atomics).
+void attention_bwd(const void* q, const void* k, const void* v, const void* o, const void* dout,
+                   const float* lse, float* delta, void* dq, void* dk, void* dv, AttnShape s,
+                   DType t, cudaStream_t stream);
+
+// ---- GEMM study: C (M, N) = A (M, K) @ B (N, K)^T, bf16 row-major, fp32 accumulation.
+// Not used by the model (which calls cuBLAS through torch.matmul); see csrc/gemm.cu.
+enum class GemmAlgo : int { Smem = 0, Reg = 1, TensorCore = 2 };
+void gemm_bf16(const void* a, const void* b, void* c, int M, int N, int K, GemmAlgo algo,
+               cudaStream_t s);
+
 // ---- one AdamW step over many fp32 tensors in a single launch.
 // Each tensor is split into chunks of kAdamWChunk elements; one block handles one chunk.
 // `table` is a device array of n_tensors entries; chunk_begin is the running count of chunks
