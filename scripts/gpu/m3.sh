@@ -20,7 +20,8 @@ for tool in memcheck racecheck synccheck initcheck; do
   step "sanitizer $tool"
   filter=(--kernel-name kns=gptk)
   [ "$tool" = initcheck ] && filter=()
-  uv run compute-sanitizer --tool "$tool" "${filter[@]}" --error-exitcode 9 \
+  # --report-api-errors no: cuBLASLt's own API errors in the fp64 reference are not ours (R-016)
+  uv run compute-sanitizer --tool "$tool" "${filter[@]}" --report-api-errors no --error-exitcode 9 \
     python -m pytest -q -p no:cacheprovider "${SAN_TESTS[@]}" 2>&1 \
     | tee "$OUT/sanitizer_m3_$tool.txt" | tail -3 || fail "sanitizer $tool"
 done

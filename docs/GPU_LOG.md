@@ -119,7 +119,8 @@ measured tokens/s the hours and cost of the main runs.
   `csrc/attention_tc.cu`). It has passed only a CPU emulation of its index math
   (`tests/test_attention_tc_emulation.py`), so none of R-015 to R-020 applies to it. The
   pre-registration requires every M3 correctness test to pass in the same session as M4.
-- **Work, in order:**
+- **Work, in order** (all driven by `scripts/gpu/session3.sh`, which also picks the M4 arms by
+  the rule below; the owner authorised starting the pod as soon as one is free):
   1. `scripts/gpu/env_check.sh`, then `scripts/gpu/data_on_pod.sh` in the background.
   2. `scripts/gpu/m3.sh HW-1 <results>`: all tests, sanitizers, 22 planted bugs, attention and
      GEMM benchmarks, throughput. A failure here stops the `cuda` arm (recorded as not run).
