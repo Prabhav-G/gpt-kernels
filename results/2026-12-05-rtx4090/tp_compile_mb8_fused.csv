@@ -1,0 +1,2 @@
+mode,ops,micro_batch,seq_len,precision,fused_adamw,first_step_s,median_ms,min_ms,max_ms,runs,warmup,l2_flushed,tok_per_s_median,tok_per_s_min,tok_per_s_max,flops_per_token,hw,achieved_tflops,mfu_pct,peak_mem_gib
+compile,torch,8,1024,bf16-autocast,True,2.097,68.46110534667969,68.29875183105469,69.11385345458984,30,10,False,119659.18397777235,118529.05879980233,119943.62679224231,855383040,HW-1,102.35443655482621,61.957891377013446,6.512006759643555

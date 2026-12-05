@@ -1,0 +1,24 @@
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+              mode: compile
+               ops: torch
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: False
+      first_step_s: 22.75
+         median_ms: 133.20243072509766
+            min_ms: 132.32127380371094
+            max_ms: 137.37779235839844
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 123000.7584006721
+     tok_per_s_min: 119262.36197810309
+     tok_per_s_max: 123819.84792788861
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 105.21276264307244
+           mfu_pct: 63.68811298006806
+      peak_mem_gib: 11.37967300415039
+wrote results/2026-12-05-rtx4090/tp_compile_mb16.csv

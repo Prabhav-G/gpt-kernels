@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/root/gpt-kernels/bench/train_throughput.py", line 108, in <module>
+    main()
+  File "/root/gpt-kernels/bench/train_throughput.py", line 100, in main
+    row = run(args)
+          ^^^^^^^^^
+  File "/root/gpt-kernels/bench/train_throughput.py", line 56, in run
+    step()  # first step: compilation, autotuning, allocator warm-up
+    ^^^^^^
+  File "/root/gpt-kernels/bench/train_throughput.py", line 47, in step
+    _, loss = fwd(inp, tgt)
+              ^^^^^^^^^^^^^
+  File "/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/gpt-kernels/gptk/model.py", line 112, in forward
+    loss = None if targets is None else self.ops.cross_entropy(logits, targets)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/gpt-kernels/gptk/ops/torch_ops.py", line 31, in cross_entropy
+    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]).float(), targets.reshape(-1))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/nn/functional.py", line 3561, in cross_entropy
+    return torch._C._nn.cross_entropy_loss(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.14 GiB. GPU 0 has a total capacity of 23.52 GiB of which 2.72 GiB is free. Including non-PyTorch memory, this process has 20.79 GiB memory in use. Of the allocated memory 20.30 GiB is allocated by PyTorch, and 38.96 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

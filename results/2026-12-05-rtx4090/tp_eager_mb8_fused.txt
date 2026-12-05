@@ -1,0 +1,22 @@
+              mode: eager
+               ops: torch
+       micro_batch: 8
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 0.423
+         median_ms: 84.66227340698242
+            min_ms: 84.51078033447266
+            max_ms: 84.96844482421875
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 96760.92632925179
+     tok_per_s_min: 96412.26242221413
+     tok_per_s_max: 96934.37887542987
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 82.76765531673144
+           mfu_pct: 50.101486269207896
+      peak_mem_gib: 9.581586360931396
+wrote results/2026-12-05-rtx4090/tp_eager_mb8_fused.csv

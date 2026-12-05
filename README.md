@@ -23,17 +23,25 @@ Every reported number comes from a logged run in [RESULTS_LOG.md](RESULTS_LOG.md
 | Milestone | State |
 |---|---|
 | M0: repository, CI, design document | done |
-| M1: PyTorch reference model, data pipeline, training loop | CPU part done; GPU baselines pending |
-| M2: elementwise and reduction kernels (CUDA + Triton) | not started |
+| M1: PyTorch reference model, data pipeline, training loop | done (GPU baselines R-007) |
+| M2: elementwise and reduction kernels (CUDA + Triton) | kernels written, tested, sanitized and benchmarked (R-009 to R-013); profiling pending (counters blocked on Runpod, R-008) |
 | M3: GEMM study and FlashAttention-style attention | not started |
 | M4: integration and equivalence test | not started |
 | M5: main training run and evaluation | not started |
 | M6: write-up | not started |
 
-No performance or training results yet. Reference points measured so far: the released GPT-2
-small weights loaded into this model reproduce the Hugging Face logits (R-001) and score
-38.2% ARC-Easy (acc_norm), 61.9% PIQA (acc_norm) and 32.6% LAMBADA with this evaluation code
-(R-004 to R-006).
+Measured so far (RTX 4090; every number traces to a row in RESULTS_LOG.md):
+
+- The released GPT-2 small weights loaded into this model reproduce the Hugging Face logits
+  (R-001) and score 38.2% ARC-Easy (acc_norm), 61.9% PIQA (acc_norm) and 32.6% LAMBADA with
+  this evaluation code (R-004 to R-006).
+- PyTorch baseline training throughput: 98k tokens/s eager, 127k with `torch.compile`
+  (MFU 65.8%) (R-007).
+- The CUDA and Triton kernels pass every correctness test (R-009), compute-sanitizer reports
+  no errors (R-010), and all 11 bugs planted in their sources are caught (R-011).
+- With them, eager training runs at 121k (CUDA) and 122k (Triton) tokens/s and uses 7.6 GiB
+  less memory, still 4–5% behind `torch.compile`; the hand-written CUDA kernels are no faster than
+  `torch.compile` on every op so far, Triton within 3% (R-012, R-013).
 
 ## Layout
 

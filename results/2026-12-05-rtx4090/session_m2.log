@@ -1,0 +1,68 @@
+== memcheck 00:33:30
+exit 0
+67 passed, 189 deselected in 11.59s
+========= ERROR SUMMARY: 0 errors
+== racecheck 00:33:43
+exit 11
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== synccheck 00:34:37
+exit 0
+67 passed, 189 deselected in 5.89s
+========= ERROR SUMMARY: 0 errors
+== initcheck 00:34:44
+exit 0
+67 passed, 189 deselected in 13.35s
+========= ERROR SUMMARY: 0 errors
+== kernels bench 00:34:58
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+          gelu    torch  forward    0.2202 ms     914.5 GB/s   90.7% of peak
+          gelu    torch backward    0.3328 ms     907.4 GB/s   90.0% of peak
+          gelu  compile  forward    0.2181 ms     923.0 GB/s   91.6% of peak
+          gelu  compile backward    0.3308 ms     913.0 GB/s   90.6% of peak
+          gelu     cuda  forward    0.2396 ms     840.2 GB/s   83.4% of peak
+          gelu     cuda backward    0.3430 ms     880.3 GB/s   87.3% of peak
+          gelu   triton  forward    0.2191 ms     918.7 GB/s   91.1% of peak
+          gelu   triton backward    0.3308 ms     913.0 GB/s   90.6% of peak
+ bias_residual    torch  forward    0.2324 ms     541.3 GB/s   53.7% of peak
+ bias_residual    torch backward    0.1618 ms     466.6 GB/s   46.3% of peak
+ bias_residual  compile  forward    0.1393 ms     903.5 GB/s   89.6% of peak
+ bias_residual  compile backward    0.1526 ms     494.8 GB/s   49.1% of peak
+ bias_residual     cuda  forward    0.1423 ms     884.0 GB/s   87.7% of peak
+ bias_residual     cuda backward    0.1618 ms     466.6 GB/s   46.3% of peak
+ bias_residual   triton  forward    0.1393 ms     903.5 GB/s   89.6% of peak
+ bias_residual   triton backward    0.1466 ms     514.9 GB/s   51.1% of peak
+     layernorm    torch  forward    0.1137 ms     885.6 GB/s   87.9% of peak
+     layernorm    torch backward    0.3246 ms     465.2 GB/s   46.1% of peak
+     layernorm  compile  forward    0.1116 ms     901.9 GB/s   89.5% of peak
+     layernorm  compile backward    0.3128 ms     482.7 GB/s   47.9% of peak
+     layernorm     cuda  forward    0.1188 ms     847.4 GB/s   84.1% of peak
+     layernorm     cuda backward    0.3594 ms     420.2 GB/s   41.7% of peak
+     layernorm   triton  forward    0.1096 ms     918.7 GB/s   91.1% of peak
+     layernorm   triton backward    0.3215 ms     469.6 GB/s   46.6% of peak
+ cross_entropy    torch  forward   13.3878 ms     123.1 GB/s   12.2% of peak
+ cross_entropy    torch backward   22.5009 ms     146.5 GB/s   14.5% of peak
+ cross_entropy  compile  forward    1.7510 ms     941.4 GB/s   93.4% of peak
+ cross_entropy  compile backward    3.6869 ms     894.2 GB/s   88.7% of peak
+ cross_entropy     cuda  forward    1.8944 ms     870.1 GB/s   86.3% of peak
+ cross_entropy     cuda backward    3.6884 ms     893.8 GB/s   88.7% of peak
+ cross_entropy   triton  forward    1.7838 ms     924.1 GB/s   91.7% of peak
+ cross_entropy   triton backward    3.7023 ms     890.5 GB/s   88.3% of peak
+         adamw torch_foreach   11.1933 ms     311.4 GB/s   30.9% of peak
+         adamw   torch_fused    3.9717 ms     877.5 GB/s   87.1% of peak
+         adamw          cuda    4.2988 ms     810.8 GB/s   80.4% of peak
+         adamw        triton    4.0929 ms     851.6 GB/s   84.5% of peak
+wrote results/2026-12-05-rtx4090/kernels.csv
+== tp_eager_mb16_fused_cuda 00:35:25
+  tok_per_s_median: 120932.23373419508
+           mfu_pct: 62.61705915589973
+== tp_compile_mb16_fused_cuda 00:35:36
+  tok_per_s_median: 120441.58219099909
+           mfu_pct: 62.363006487255845
+== tp_eager_mb16_fused_triton 00:35:53
+  tok_per_s_median: 122153.66416570658
+           mfu_pct: 63.24949915326947
+== tp_compile_mb16_fused_triton 00:36:05
+  tok_per_s_median: 112326.81194727008
+           mfu_pct: 58.1612892717701
+== FINAL DONE 00:36:43

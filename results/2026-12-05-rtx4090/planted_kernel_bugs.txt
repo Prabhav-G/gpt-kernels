@@ -1,0 +1,12 @@
+cuda_gelu_skip_last              CAUGHT                 1 failed, 240 deselected in 3.84s
+cuda_bias_wrong_column           CAUGHT                 1 failed, 245 deselected in 4.16s
+cuda_colsum_no_sync              CAUGHT                 1 failed, 4 passed, 223 deselected in 4.13s
+cuda_ln_unbiased_var             CAUGHT                 1 failed, 234 deselected in 4.48s
+cuda_ce_drop_last_warp           CAUGHT                 1 failed, 240 deselected in 4.09s
+cuda_adamw_chunk_end             CAUGHT                 1 failed, 254 deselected in 4.72s
+triton_gelu_skip_last            CAUGHT                 1 failed, 240 deselected in 2.91s
+triton_ln_unbiased_var           CAUGHT                 1 failed, 234 deselected in 3.02s
+triton_ce_no_rescale             CAUGHT                 1 failed, 240 deselected in 2.89s
+triton_colsum_drop_chunk         CAUGHT                 1 failed, 223 deselected in 2.97s
+triton_adamw_wrong_momentum      CAUGHT                 1 failed, 1 passed, 254 deselected in 3.76s
+caught 11 / 11; every source restored

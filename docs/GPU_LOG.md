@@ -2,10 +2,13 @@
 
 Every rented GPU session, with its cost. The running total is reported at each milestone.
 
+**Cost note:** session costs are the drop in the prepaid balance read right after the pod was deleted (2026-12-05: $10.00 → $9.71). Duration × rate gives $0.34, so the last minutes may not have been billed yet; the bill is checked before the next session.
+
 **Budget cap:** $30 total, set by the project owner on 2026-12-04. Spending stops and the plan is revisited before any session that would take the running total past $30.
 
 | Date | Provider | GPU (hardware ID) | Hours | Rate ($/h) | Cost ($) | Running total ($) | Commit | What was done |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-05 | Runpod (Secure Cloud, US-NC-1) | RTX 4090 (HW-1) | 0.38 (00:15–00:38 UTC) | 0.89 | 0.29 | 0.29 | 54135b0 → ba2fd67 | Session 1 (M1 baselines, R-007, R-008) and, on the same pod, M2 CUDA/Triton kernel tests, sanitizers, planted bugs and benchmarks (R-009 to R-013) |
 
 ## Cost plan
 
@@ -59,7 +62,7 @@ The previous estimate ($60–125) assumed an A100/H100 for the main runs and ben
 
 ## Planned sessions
 
-### Session 1 (M1 baselines): planned, not yet run
+### Session 1 (M1 baselines): done 2026-12-05 (see the table above)
 
 - **GPU:** RTX 4090, 24 GB (HW-1), RunPod community cloud, on-demand (about $0.34/h), or the
   cheapest reliable 4090 on Vast.ai.

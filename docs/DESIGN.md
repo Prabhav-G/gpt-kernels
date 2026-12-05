@@ -42,7 +42,7 @@ Every op below exists in three interchangeable **backends**, selected per op at 
 
 * `torch`: plain PyTorch. This is the reference model and the baseline.
 * `cuda`: hand-written CUDA C++ kernels, built as a PyTorch extension (`csrc/`).
-* `triton`: Triton kernels (`gptk/triton_ops/`).
+* `triton`: Triton kernels (`gptk/ops/triton_ops.py`).
 
 | Op | Forward | Backward | Notes |
 |---|---|---|---|
@@ -271,3 +271,4 @@ copyright notice concerning the WikiHow text it contains (decision recorded 2026
 | 2026-12-03 | Initial version | — |
 | 2026-12-03 | Section 8 added: ARC-Easy, PIQA and LAMBADA replace HellaSwag | HellaSwag's source repository was taken down after a copyright notice over its WikiHow-derived text; the project owner chose openly licensed tasks. Written before any model was scored |
 | 2026-12-03 | Pass rule (4.2): floor `floor_D · max(1, max abs r)` replaced by `err(round_D(r))`; factor 2 → 4; section 4.4 rewritten | Calibration with planted bugs and correct controls, before any kernel was written or tested. The old floor allowed about 12× PyTorch's bf16 error (bound 9.4e-2 vs PyTorch 7.8e-3 on GELU). Factor 2 rejected a correct chunked-sum fp32 LayerNorm (needed 2.09× on large-mean inputs). Approved by the project owner. Data: `results/m0/tolerance_calibration.txt` |
+| 2026-12-05 | Triton kernels live in `gptk/ops/triton_ops.py` (one module, like the other backends), not `gptk/triton_ops/`; the shared autograd wrappers are in `gptk/ops/_functions.py` | Matches the op registry's module layout. No change to any test, tolerance or metric |
