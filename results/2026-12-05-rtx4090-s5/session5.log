@@ -1,0 +1,10 @@
+== start 7cfcbed 09:53:09
+== env_check exit 0 09:53:12
+== data verified 10:17:40
+== pytest exit 0 10:21:26
+== resume_check baseline exit 0 10:25:16
+== resume_check cuda exit 0 10:28:35
+== M5 arms: baseline cuda 10:28:35
+== m5 baseline exit 0 16:28:03
+== m5 cuda exit 0 22:52:35
+== SESSION5 DONE 22:52:35

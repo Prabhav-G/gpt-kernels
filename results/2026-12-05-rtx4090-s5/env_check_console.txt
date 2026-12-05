@@ -1,0 +1,47 @@
+== date
+2026-12-05T09:53:09Z
+== commit
+7cfcbed461de556d89d50685bd407ad6856ced35
+== nvidia-smi
+Sat Dec  5 09:53:09 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.196.11             Driver Version: 580.196.11     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4090        On  |   00000000:65:00.0 Off |                  Off |
+|  0%   33C    P8             10W /  450W |       1MiB /  24564MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+== gpu query
+name, driver_version, memory.total [MiB], clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], persistence_mode
+NVIDIA GeForce RTX 4090, 580.196.11, 24564 MiB, 3105 MHz, 10501 MHz, 450.00 W, Enabled
+== clock lock test
+The current user does not have permission to change clocks for GPU 00000000:65:00.0.
+Terminating early due to previous errors.
+The current user does not have permission to change clocks for GPU 00000000:65:00.0.
+== nvcc
+Cuda compilation tools, release 13.2, V13.2.86
+Build cuda_13.2.r13.2/compiler.37953736_0
+== python/torch
+3.12.3 2.15.0+cu132 13.2 NVIDIA GeForce RTX 4090
+== triton
+3.9.0
+== ncu
+scripts/gpu/env_check.sh: line 19: ncu: command not found
+== compute-sanitizer
+Version 2026.1.1.0 (build 38000597) (public-release)
+== nsys
+scripts/gpu/env_check.sh: line 21: nsys: command not found
+== Nsight Compute counter access
+RESULT: unclear, read results/2026-12-05-rtx4090-s5/ncu_check.txt

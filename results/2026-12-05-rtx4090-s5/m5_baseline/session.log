@@ -1,0 +1,5 @@
+== start 2026-12-05T10:28:35Z commit 7cfcbed461de556d89d50685bd407ad6856ced35
+name, driver_version, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu
+NVIDIA GeForce RTX 4090, 580.196.11, 2565 MHz, 10501 MHz, 52
+== evaluate 2026-12-05T16:27:18Z
+== done 2026-12-05T16:28:03Z

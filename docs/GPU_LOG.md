@@ -12,6 +12,7 @@ Every rented GPU session, with its cost. The running total is reported at each m
 | 2026-12-05 | Runpod (Secure Cloud, EU-RO-1) | RTX 4090 (HW-1) | 0.46 (01:38–02:06 UTC) | 0.89 | 0.40 | 0.69 | 8d7e2a8 | Session 2: M3 verification (R-015 to R-020), resume rehearsal (R-021), data rebuilt on the pod (R-022). Secure Cloud because no Community 4090 on a CUDA 13 host was free for about 1 h of checks (owner's decision). M4 not run: the owner chose to run it later on Community Cloud. Cost = balance drop $9.66 → $9.26 read right after deletion |
 | 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.196.11, CUDA 13.0) | 2.37 (03:08–05:30 UTC) | 0.34 | 0.79 | 1.48 | 75c6257 | Session 3: M3 re-verified for the rewritten CUDA attention (R-024, R-025), data rebuilt and verified, M4 runs 7 of 10 (R-026) before the GPU failed at 05:22 UTC (CUDA initialisation error). Pod started automatically when one was free (owner's instruction) and deleted after the failure. Cost = balance drop $9.24 → $8.45 read right after deletion |
 | 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.126.09, CUDA 13.0) | 2.0 (05:37–07:38 UTC), plus two pods of about 2 min each | 0.34 | 0.73 | 2.21 | 37f1d0b | Session 4: M3 re-verified on the new host with clean benchmarks (R-027), then the 3 M4 runs lost in session 3 (cuda_s3, triton_s3, torch_s1_repeat; deviation approved by the owner) and the final M4 analysis (R-028). The first two pods landed on the host that failed in session 3 (CUDA initialisation error) and were deleted at once; the third was placed with at least 32 vCPUs per GPU to avoid that host. Cost = balance drop $8.45 → $7.73 read right after deletion, including the two short pods |
+| 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.196.11, CUDA 13.0) | about 13.4 (09:49–23:12 UTC), plus nine short pods (seven 4090s on faulty hosts, deleted within about 2 min each; one 3090 set up and used for a short check, under 30 min; one duplicate 3090 deleted at once) | 0.34 (3090: 0.22) | 4.80 | 7.01 | 7cfcbed | Session 5: checks (R-029), then the two M5 main runs on one pod, PyTorch baseline (R-030) and custom CUDA kernels (R-031), each followed by the evaluation. Cost = balance drop $7.71 → $2.91 read right after the pod was deleted, including all the short pods (the main pod alone: $7.57 → $2.91, $4.66) |
 
 ## Cost plan
 
@@ -152,7 +153,7 @@ measured tokens/s the hours and cost of the main runs.
   benchmarks ran with nothing else of ours running (R-027). Final M4 verdict: neither custom
   backend shown equivalent within ±0.02 nats with 3 seeds (R-028).
 
-### Session 5 (M5 main runs: PyTorch baseline and custom CUDA kernels): planned
+### Session 5 (M5 main runs: PyTorch baseline and custom CUDA kernels): done
 
 - **Owner's decision (2026-12-05):** run the baseline and the CUDA arm (not Triton), on Community
   Cloud at $0.34/h only, started automatically when a 4090 on a CUDA 13 host with at least
@@ -187,3 +188,16 @@ measured tokens/s the hours and cost of the main runs.
   about 24 h and $5.3. Three more Community 4090s offered in the meantime were on hosts where
   CUDA does not initialise (drivers 580.178.04, 595.91.07) and were deleted about 2 minutes after
   creation. M5 stays on HW-1 (RTX 4090).
+- **Outcome:** both runs finished without interruption on pod 09:49–23:12 UTC (about 13.4 h,
+  $4.66; $4.80 with the short pods): checks 09:53–10:28, baseline 10:28–16:28, CUDA arm
+  16:28–22:52, then the copy-off of results and checkpoints. Measured throughput was lower than
+  the session-4 figures used for the estimate (118,078 and 110,098 tok/s against 127,190 and
+  116,100), so the training took 5.98 h and 6.40 h instead of 5.50 h and 6.02 h; the total stayed
+  under the 17 h hard stop. Results: R-029 to R-031.
+- **Why the Community 4090s failed:** on each faulty host `nvidia-smi` listed the GPU (idle, no
+  memory used) but CUDA initialisation returned error 999 (CUDA_ERROR_UNKNOWN), and
+  `nvidia-smi -q` reported "GPU Recovery Action: Reboot", that is, a GPU left in a faulted state
+  that only a host reboot clears. Because such a GPU stays idle, it keeps being offered as free,
+  which is why the same hosts came back repeatedly. Every new pod is now checked for this within
+  about 2 minutes (`nvidia-smi -q | grep "GPU Recovery Action"` and a `cuInit` call) and deleted
+  if either check fails.

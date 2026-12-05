@@ -1,0 +1,21 @@
+checkpoint sha256: a8b6864cca1447972fdc7a89b9c6d8e2357faee0fc7bbd0441645e601545260b
+settings: seed 1337 (reset for each prompt), temperature 0.8, top_k 200, 64 new tokens, CPU fp32, PyTorch ops
+
+=== prompt 1: 'The water cycle is'
+The water cycle is not complete for the first 2 years of fish. The food value of fish is much higher than the energy value of the food.
+Barka and Amerola are not familiar with the benefits of this approach. One of the reasons for doing so is that information is available to them about the growth and development of
+
+=== prompt 2: 'In 1905, Albert Einstein published'
+In 1905, Albert Einstein published his theory for the first time in his famous book, The Theory of Relativity. In 1917, Einstein added a theory of relativity to the theory. In 1933, Einstein published a paper, The Theory of Relativity, which appeared in the Journal of the Astronomical Society, and eventually became the central-point of German
+
+=== prompt 3: 'To make a simple bread, you will need'
+To make a simple bread, you will need to use less flour and less fat. For starters, you should add a pinch of salt to the dough to make it simpler.
+Mixing Bread with Water
+To prepare bread, prepare 1 teaspoon of vinegar and 2 teaspoons of baking soda.
+Place the bread in a bowl of water for five minutes and let it
+
+=== prompt 4: 'The main function of the heart is'
+The main function of the heart is to pump blood from both sides of the body. The heart is a major artery of the body and, like a tiny pump in your vein, pumps blood through this area of the body, regulating blood flow to the heart. It is the primary chamber of the heart, at the back of the heart. The heart is
+
+=== prompt 5: 'Once upon a time, in a small village,'
+Once upon a time, in a small village, they gave up their hunting and gathering habits to the settlers and to other tribes. This was done with the consent of the priest. After a few months the villagers continued to maintain communal relations, and this led to the gradual abandonment of settlement and to the closing of the valleys, which eventually became known as the "balk

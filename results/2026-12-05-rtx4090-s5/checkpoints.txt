@@ -1,0 +1,6 @@
+Final M5 checkpoints (step 4799), copied off the pod and checked against the SHA-256 computed on the pod.
+Not published (PLAN.md: only if the owner asks); kept off the repository because of their size.
+
+arm       bytes        sha256
+baseline  1493870803   97d3f0f2c0158717044b07ab05bd9ed048af23e48edb9a2bdf1400bd60f62121
+cuda      1493869011   a8b6864cca1447972fdc7a89b9c6d8e2357faee0fc7bbd0441645e601545260b

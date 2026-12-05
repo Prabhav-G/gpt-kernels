@@ -27,7 +27,7 @@ Every reported number comes from a logged run in [RESULTS_LOG.md](RESULTS_LOG.md
 | M2: elementwise and reduction kernels (CUDA + Triton) | kernels written, tested, sanitized and benchmarked (R-009 to R-013); profiling pending (counters blocked on Runpod, R-008) |
 | M3: GEMM study and FlashAttention-style attention | verified on the GPU (R-015 to R-020): every kernel test passes, sanitizers clean, 22/22 planted bugs caught. Triton attention within 10% of SDPA; Triton GEMM matches cuBLAS. The first CUDA attention was 13–25× slower than SDPA; the rewrite passes every GPU check (R-024, R-027) and takes 9.5–19× less time, 1.3× the time of SDPA (R-027) |
 | M4: integration and equivalence test | done (R-028), negative result: with the pre-registered test ([docs/M4_EQUIVALENCE.md](docs/M4_EQUIVALENCE.md)), neither custom backend is shown equivalent to PyTorch within ±0.02 nats. Mean final-loss differences are small (CUDA −0.004, Triton −0.002 nats; 90% CIs [−0.0203, +0.0116] and [−0.0365, +0.0333]), but 3 seeds are too few for this margin. 3 of the 10 runs were rerun on a second machine after a GPU failure (recorded deviation) |
-| M5: main training run and evaluation | token budget fixed (2.52B tokens per run, DESIGN.md section 6); launch and data-rebuild scripts ready; resume rehearsal passed on the GPU (R-021, R-022) |
+| M5: main training run and evaluation | done (R-029 to R-031): two 2.52B-token runs on one RTX 4090, PyTorch baseline and custom CUDA kernels. Final validation loss 3.3138 (baseline) and 3.3113 (CUDA); evaluation scores within each other's 95% intervals; the CUDA run is 6.8% slower than the compiled baseline. One run per arm, so no claim of equivalence or difference |
 | M6: write-up | not started |
 
 Measured so far (RTX 4090; every number traces to a row in RESULTS_LOG.md):
@@ -57,6 +57,13 @@ Measured so far (RTX 4090; every number traces to a row in RESULTS_LOG.md):
   ±0.02 margin, so equivalence is not shown for either.
 - Runs with the custom kernels are bit-reproducible on the GPU, and resuming from a checkpoint
   is exact for them (R-021).
+- M5 (R-030, R-031): GPT-2 small trained from scratch on 2.52B tokens of FineWeb-Edu, once with
+  PyTorch (`torch.compile`) and once with the custom CUDA kernels. Final validation loss 3.3138 vs
+  3.3113 nats; ARC-Easy 48.0% vs 47.2% (acc, chance 25%), PIQA 60.3% vs 61.3% (acc_norm),
+  LAMBADA 18.7% vs 18.8%; 118k vs 110k tokens/s (MFU 61% vs 57%), 6.0 h vs 6.4 h. With one run
+  per arm these are descriptive; the loss gap (0.0025) is smaller than the run-to-run spread seen
+  in M4. Fixed-prompt samples from both models are in
+  [results/2026-12-05-rtx4090-s5/](results/2026-12-05-rtx4090-s5/).
 
 ## Layout
 
