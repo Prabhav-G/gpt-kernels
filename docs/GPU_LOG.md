@@ -151,3 +151,20 @@ measured tokens/s the hours and cost of the main runs.
   usual speed (about 16 minutes per run, as in session 3). M3 passed in full and the
   benchmarks ran with nothing else of ours running (R-027). Final M4 verdict: neither custom
   backend shown equivalent within ±0.02 nats with 3 seeds (R-028).
+
+### Session 5 (M5 main runs: PyTorch baseline and custom CUDA kernels): planned
+
+- **Owner's decision (2026-12-05):** run the baseline and the CUDA arm (not Triton), on Community
+  Cloud at $0.34/h only, started automatically when a 4090 on a CUDA 13 host with at least
+  32 vCPUs per GPU is free (that filter avoids the host that failed in session 3).
+- **Work:** `scripts/gpu/session5.sh <results>`: environment check, data rebuild and SHA-256
+  check, the full test suite (the CUDA run is skipped if a CUDA test fails), the resume
+  rehearsal for both arms, then `scripts/gpu/m5.sh baseline` and `scripts/gpu/m5.sh cuda`
+  (2,516,582,400 tokens each, then the evaluation).
+- **Expected (from session-4 throughput):** baseline 127,190 tok/s → 5.50 h; CUDA 116,100 tok/s
+  → 6.02 h; plus about 1 h of setup, data, tests and evaluation: about 12.5–13 h, about
+  $4.3–4.4. A shared host may be slower. **Hard stop at 17 h (about $5.8)**; the plan is
+  revisited before spending more.
+- **Interruptions:** checkpoints every 250 steps; the results directory is copied off about
+  every 10 minutes and the current checkpoint about every hour, so a lost host costs at most
+  about 1 h and the run resumes on a new pod (resume is checked in R-021 and again this session).
