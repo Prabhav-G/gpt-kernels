@@ -14,7 +14,7 @@ files=(csrc/*.cu)
 [ ${#files[@]} -gt 0 ] || { echo "no .cu files"; exit 1; }
 for f in "${files[@]}"; do
   echo "nvcc $f"
-  nvcc -std=c++17 -O3 -lineinfo -Xptxas=-warn-spills -Werror all-warnings \
+  nvcc -std=c++20 -O3 -lineinfo -Xptxas=-warn-spills -Werror all-warnings \
     "${GENCODE[@]}" -Icsrc -c "$f" -o "$OUT/$(basename "${f%.cu}").o"
 done
 echo "compiled ${#files[@]} file(s) for sm_{${ARCHS// /,}}"

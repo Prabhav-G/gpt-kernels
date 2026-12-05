@@ -5,6 +5,8 @@ set -uo pipefail
 OUT=${1:?usage: env_check.sh <results dir>}
 mkdir -p "$OUT"
 cd "$(dirname "$0")/../.."
+# CUDA tools (nvcc, ncu, compute-sanitizer) and the environment's ninja, even in a non-login shell
+export PATH="$PWD/.venv/bin:${CUDA_HOME:-/usr/local/cuda}/bin:$PATH"
 {
   echo "== date";            date -u +%Y-%m-%dT%H:%M:%SZ
   echo "== commit";          git rev-parse HEAD; git status --porcelain --untracked-files=no
