@@ -7,7 +7,7 @@ Every result in `RESULTS_LOG.md` names a hardware ID from this file. Datasheet p
 |---|---|---|---|---|---|---|---|---|---|
 | HW-0 | Apple MacBook Air (M3, 24 GB) | none (CPU / MPS) | — | — | — | — | — | — | — |
 | HW-1 | Runpod pod (Secure Cloud, US-NC-1, 2026-12-05) | NVIDIA GeForce RTX 4090 (24 GB) | 595.112.07 | 13.2 (driver); PyTorch 2.15.0+cu132; nvcc 13.2 installed on the pod | 165.2 (fp32 accumulate) | 1008 | [Ada architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf), appendix table | max 3105 / 10501; 2520 / 10251 after the throughput sweep; clocks cannot be locked (no permission) | blocked (`ERR_NVGPUCTRPERM`) |
-| HW-2 | Runpod pod (Community Cloud, 2026-12-05) | NVIDIA GeForce RTX 3090 (24 GB) | 580.65.06 | 13.0 (driver); PyTorch 2.15.0+cu132; nvcc 13.2 installed on the pod | not entered (no MFU or peak-relative claim is made on HW-2) | not entered | — | recorded with each result | not checked |
+| HW-2 | Runpod pod (Community Cloud, 2026-12-05; set up but not used for M5, see docs/GPU_LOG.md session 5) | NVIDIA GeForce RTX 3090 (24 GB) | 580.65.06 | 13.0 (driver); PyTorch 2.15.0+cu132; nvcc 13.2 installed on the pod | not entered (no MFU or peak-relative claim is made on HW-2) | not entered | — | recorded with each result | not checked |
 
 Notes:
 - HW-0 runs the CPU tests and the PyTorch reference model only. Nothing measured on it is a GPU performance claim.

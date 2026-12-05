@@ -180,3 +180,10 @@ measured tokens/s the hours and cost of the main runs.
   machine; no M5 number is compared with a 4090 number. The custom kernels were verified on
   the 4090 (sm_89) only; the full test suite runs first on the 3090 (sm_86) and gates the CUDA
   arm as before.
+- **Reversed (2026-12-05, about 09:17 UTC):** the owner chose to keep the hardware consistent
+  and wait for a working Community 4090. The 3090 pod (set up at 08:54) was deleted without
+  running M5; it was used only for a short throughput check (not a logged result: the output was
+  not kept): baseline about 63,700 tok/s and CUDA arm about 58,100 tok/s, which would have meant
+  about 24 h and $5.3. Three more Community 4090s offered in the meantime were on hosts where
+  CUDA does not initialise (drivers 580.178.04, 595.91.07) and were deleted about 2 minutes after
+  creation. M5 stays on HW-1 (RTX 4090).
