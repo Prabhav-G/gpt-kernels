@@ -1,0 +1,2 @@
+mode,ops,micro_batch,seq_len,precision,fused_adamw,first_step_s,median_ms,min_ms,max_ms,runs,warmup,l2_flushed,tok_per_s_median,tok_per_s_min,tok_per_s_max,flops_per_token,hw,achieved_tflops,mfu_pct,peak_mem_gib
+eager,"torch,attention=triton",16,1024,bf16-autocast,True,1.615,187.22611236572266,178.00624084472656,218.87689208984375,30,10,False,87509.16094436613,74854.8640451033,92041.7167524572,855383040,HW-1,74.85385211644117,45.311048496635095,17.8000807762146

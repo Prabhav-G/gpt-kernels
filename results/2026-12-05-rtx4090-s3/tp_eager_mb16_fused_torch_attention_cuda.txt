@@ -1,0 +1,22 @@
+              mode: eager
+               ops: torch,attention=cuda
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 0.578
+         median_ms: 205.2033462524414
+            min_ms: 185.48428344726562
+            max_ms: 214.2473602294922
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 79842.75256332508
+     tok_per_s_min: 76472.35411652303
+     tok_per_s_max: 88330.93400421753
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 68.29613640958479
+           mfu_pct: 41.3414869307414
+      peak_mem_gib: 17.8000807762146
+wrote results/2026-12-05-rtx4090-s3/tp_eager_mb16_fused_torch_attention_cuda.csv

@@ -1,0 +1,26 @@
+ attn_qkv     torch    0.3942 ms   147.1 TFLOP/s  89.0% of peak, max|diff| 0
+ attn_qkv cuda_smem   12.6475 ms     4.6 TFLOP/s   2.8% of peak, max|diff| 0.5
+ attn_qkv  cuda_reg    1.8463 ms    31.4 TFLOP/s  19.0% of peak, max|diff| 0.5
+ attn_qkv   cuda_tc    0.6103 ms    95.0 TFLOP/s  57.5% of peak, max|diff| 0
+ attn_qkv    triton    0.3830 ms   151.4 TFLOP/s  91.6% of peak, max|diff| 0
+attn_proj     torch    0.1331 ms   145.2 TFLOP/s  87.9% of peak, max|diff| 0
+attn_proj cuda_smem    4.3331 ms     4.5 TFLOP/s   2.7% of peak, max|diff| 0.5
+attn_proj  cuda_reg    0.6543 ms    29.5 TFLOP/s  17.9% of peak, max|diff| 0.5
+attn_proj   cuda_tc    0.2458 ms    78.6 TFLOP/s  47.6% of peak, max|diff| 0
+attn_proj    triton    0.1311 ms   147.5 TFLOP/s  89.3% of peak, max|diff| 0
+   mlp_fc     torch    0.5760 ms   134.2 TFLOP/s  81.2% of peak, max|diff| 0
+   mlp_fc cuda_smem   17.1493 ms     4.5 TFLOP/s   2.7% of peak, max|diff| 0.5
+   mlp_fc  cuda_reg    2.8181 ms    27.4 TFLOP/s  16.6% of peak, max|diff| 0.5
+   mlp_fc   cuda_tc    0.8904 ms    86.8 TFLOP/s  52.6% of peak, max|diff| 0
+   mlp_fc    triton    0.4936 ms   156.6 TFLOP/s  94.8% of peak, max|diff| 0
+ mlp_proj     torch    0.9288 ms    83.2 TFLOP/s  50.4% of peak, max|diff| 0
+ mlp_proj cuda_smem   17.3976 ms     4.4 TFLOP/s   2.7% of peak, max|diff| 1
+ mlp_proj  cuda_reg    2.8682 ms    27.0 TFLOP/s  16.3% of peak, max|diff| 1
+ mlp_proj   cuda_tc    0.7200 ms   107.4 TFLOP/s  65.0% of peak, max|diff| 1
+ mlp_proj    triton    0.5473 ms   141.2 TFLOP/s  85.5% of peak, max|diff| 1
+  lm_head     torch    9.5206 ms   133.0 TFLOP/s  80.5% of peak, max|diff| 0
+  lm_head cuda_smem  299.5804 ms     4.2 TFLOP/s   2.6% of peak, max|diff| 0.5
+  lm_head  cuda_reg   49.6055 ms    25.5 TFLOP/s  15.4% of peak, max|diff| 0.5
+  lm_head   cuda_tc   16.2565 ms    77.9 TFLOP/s  47.1% of peak, max|diff| 0
+  lm_head    triton    9.4480 ms   134.0 TFLOP/s  81.1% of peak, max|diff| 0
+wrote results/2026-12-05-rtx4090-s3/gemm.csv

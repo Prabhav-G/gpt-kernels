@@ -1,0 +1,40 @@
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.layernorm_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.bias_residual_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.gelu_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.cross_entropy_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+              mode: compile
+               ops: cuda,attention=torch
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 6.609
+         median_ms: 154.51750946044922
+            min_ms: 148.0028533935547
+            max_ms: 168.4265899658203
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 106033.29070737901
+     tok_per_s_min: 97276.8017408943
+     tok_per_s_max: 110700.56843048338
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 90.69907854648162
+           mfu_pct: 54.902589919177736
+      peak_mem_gib: 9.952374935150146
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_cuda_attention_torch.csv

@@ -1,0 +1,39 @@
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:241: UserWarning: CUDA initialization: CUDA unknown error - this may be due to an incorrectly set up environment, e.g. changing env variable CUDA_VISIBLE_DEVICES after program start. Setting the available devices to be zero. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+Traceback (most recent call last):
+  File "/root/gpt-kernels/gptk/ops/__init__.py", line 47, in get
+    importlib.import_module(_BACKEND_MODULES[backend])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/root/gpt-kernels/gptk/ops/cuda_ops.py", line 19, in <module>
+    raise ImportError("CUDA is not available")
+ImportError: CUDA is not available
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/root/gpt-kernels/gptk/train.py", line 303, in <module>
+    main()
+  File "/root/gpt-kernels/gptk/train.py", line 299, in main
+    train(TrainConfig(**args))
+  File "/root/gpt-kernels/gptk/train.py", line 201, in train
+    model = GPT(mcfg, ops_spec=c.ops).to(device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/gpt-kernels/gptk/model.py", line 73, in __init__
+    self.ops = _Ops(ops_spec)
+               ^^^^^^^^^^^^^^
+  File "/root/gpt-kernels/gptk/model.py", line 26, in __init__
+    self.gelu = ops.get("gelu", self.backends["gelu"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/gpt-kernels/gptk/ops/__init__.py", line 49, in get
+    raise RuntimeError(f"backend {backend!r} is not available here: {e}") from e
+RuntimeError: backend 'cuda' is not available here: CUDA is not available

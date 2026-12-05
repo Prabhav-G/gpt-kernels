@@ -1,0 +1,28 @@
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.attention_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+              mode: compile
+               ops: torch,attention=cuda
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 13.376
+         median_ms: 148.8358383178711
+            min_ms: 144.60006713867188
+            max_ms: 181.77430725097656
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 110081.01398944271
+     tok_per_s_min: 90133.75018604
+     tok_per_s_max: 113305.61820754687
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 94.16143239257202
+           mfu_pct: 56.99844575821552
+      peak_mem_gib: 10.22470235824585
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_torch_attention_cuda.csv

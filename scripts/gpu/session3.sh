@@ -15,13 +15,12 @@ log() { echo "== $1 $(date -u +%T)" | tee -a "$OUT/session3.log"; }
 log "start $(git rev-parse --short HEAD)"
 scripts/gpu/env_check.sh "$OUT" > "$OUT/env_check_console.txt" 2>&1
 log "env_check exit $?"
-scripts/gpu/data_on_pod.sh "$OUT" > "$OUT/data_on_pod.txt" 2>&1 &
-DATA_PID=$!
-scripts/gpu/m3.sh HW-1 "$OUT" > "$OUT/m3_console.txt" 2>&1
-log "m3 exit $?"
-wait "$DATA_PID"
+# The data rebuild runs first: in session 3 it overlapped the M3 benchmarks and slowed them (R-025).
+scripts/gpu/data_on_pod.sh "$OUT" > "$OUT/data_on_pod.txt" 2>&1
 DATA_RC=$?
 log "data exit $DATA_RC"
+scripts/gpu/m3.sh HW-1 "$OUT" > "$OUT/m3_console.txt" 2>&1
+log "m3 exit $?"
 [ "$DATA_RC" -eq 0 ] || { log "STOP: data not verified, M4 not run"; exit 1; }
 
 ARMS="torch"

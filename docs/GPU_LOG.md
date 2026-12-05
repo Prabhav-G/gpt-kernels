@@ -10,6 +10,7 @@ Every rented GPU session, with its cost. The running total is reported at each m
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-05 | Runpod (Secure Cloud, US-NC-1) | RTX 4090 (HW-1) | 0.38 (00:15–00:38 UTC) | 0.89 | 0.29 | 0.29 | 54135b0 → ba2fd67 | Session 1 (M1 baselines, R-007, R-008) and, on the same pod, M2 CUDA/Triton kernel tests, sanitizers, planted bugs and benchmarks (R-009 to R-013) |
 | 2026-12-05 | Runpod (Secure Cloud, EU-RO-1) | RTX 4090 (HW-1) | 0.46 (01:38–02:06 UTC) | 0.89 | 0.40 | 0.69 | 8d7e2a8 | Session 2: M3 verification (R-015 to R-020), resume rehearsal (R-021), data rebuilt on the pod (R-022). Secure Cloud because no Community 4090 on a CUDA 13 host was free for about 1 h of checks (owner's decision). M4 not run: the owner chose to run it later on Community Cloud. Cost = balance drop $9.66 → $9.26 read right after deletion |
+| 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.196.11, CUDA 13.0) | 2.37 (03:08–05:30 UTC) | 0.34 | 0.79 | 1.48 | 75c6257 | Session 3: M3 re-verified for the rewritten CUDA attention (R-024, R-025), data rebuilt and verified, M4 runs 7 of 10 (R-026) before the GPU failed at 05:22 UTC (CUDA initialisation error). Pod started automatically when one was free (owner's instruction) and deleted after the failure. Cost = balance drop $9.24 → $8.45 read right after deletion |
 
 ## Cost plan
 
@@ -127,3 +128,10 @@ measured tokens/s the hours and cost of the main runs.
   3. `scripts/gpu/m4.sh <results>`: the ten pre-registered runs and the analysis.
 - **Expected:** about 3.2 h, about $1.1, if the rewritten attention brings the `cuda` arm near
   the Triton arm's speed (about 15 minutes per run); about 4.2 h ($1.4) if it does not.
+- **Outcome:** 2.37 h, $0.79. Setup took 9 minutes; there was no public SSH address for the
+  first minutes, and Runpod's SSH proxy accepts only keys registered on the account, so the
+  session waited for the direct address. M3 passed in full (R-024); the CUDA attention is 8–19×
+  faster than before (R-025, benchmarks confounded by the data rebuild running at the same
+  time). M4: 7 of 10 runs finished, each 15–16 minutes; at 05:22 UTC CUDA stopped initialising on
+  the host, so cuda_s3, triton_s3 and torch_s1_repeat did not run (R-026). Lesson: the data
+  rebuild must finish before benchmarks start.

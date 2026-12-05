@@ -1,0 +1,416 @@
+== pytest 03:16:50
+...............................sss...................................... [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 52%]
+........................................................................ [ 69%]
+........................................................................ [ 86%]
+......................................s...............                   [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpt2_compat.py:7: could not import 'transformers': No module named 'transformers'
+SKIPPED [3] tests/test_eval_data.py:57: evaluation data not downloaded
+SKIPPED [1] tests/test_model.py:153: the CUDA and Triton backends load on this machine
+410 passed, 5 skipped in 227.92s (0:03:47)
+== sanitizer memcheck 03:20:41
+...........................................                              [100%]
+43 passed, 271 deselected in 8.18s
+========= ERROR SUMMARY: 0 errors
+== sanitizer racecheck 03:20:50
+...........................................                              [100%]
+43 passed, 271 deselected in 14.48s
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+== sanitizer synccheck 03:21:06
+...........................................                              [100%]
+43 passed, 271 deselected in 6.06s
+========= ERROR SUMMARY: 0 errors
+== sanitizer initcheck 03:21:13
+...........................................                              [100%]
+43 passed, 271 deselected in 5.40s
+========= ERROR SUMMARY: 0 errors
+== planted bugs 03:21:20
+cuda_gelu_skip_last              CAUGHT                 1 failed, 1 skipped, 398 deselected in 5.88s
+cuda_bias_wrong_column           CAUGHT                 1 failed, 1 skipped, 403 deselected in 6.04s
+cuda_colsum_no_sync              CAUGHT                 1 failed, 4 passed, 1 skipped, 381 deselected in 5.66s
+cuda_ln_unbiased_var             CAUGHT                 1 failed, 1 skipped, 392 deselected in 6.89s
+cuda_ce_drop_last_warp           CAUGHT                 1 failed, 1 skipped, 398 deselected in 6.94s
+cuda_adamw_chunk_end             CAUGHT                 1 failed, 1 skipped, 412 deselected in 6.50s
+triton_gelu_skip_last            CAUGHT                 1 failed, 1 skipped, 398 deselected in 4.35s
+triton_ln_unbiased_var           CAUGHT                 1 failed, 1 skipped, 392 deselected in 4.46s
+triton_ce_no_rescale             CAUGHT                 1 failed, 1 skipped, 398 deselected in 4.13s
+triton_colsum_drop_chunk         CAUGHT                 1 failed, 1 skipped, 381 deselected in 3.72s
+triton_adamw_wrong_momentum      CAUGHT                 1 failed, 1 passed, 1 skipped, 412 deselected in 4.77s
+cuda_attn_simt_skip_diag         CAUGHT                 1 failed, 2 passed, 1 skipped, 392 deselected in 7.82s
+cuda_attn_simt_dq_no_scale       CAUGHT                 1 failed, 2 passed, 1 skipped, 392 deselected in 7.84s
+cuda_attn_delta_zero             CAUGHT                 1 failed, 1 skipped, 392 deselected in 7.90s
+cuda_attn_tc_no_rescale          CAUGHT                 1 failed, 7 passed, 1 skipped, 392 deselected in 7.79s
+cuda_attn_tc_dkdv_skip_diag_tile CAUGHT                 1 failed, 1 passed, 1 skipped, 392 deselected in 6.07s
+triton_attn_no_rescale           CAUGHT                 1 failed, 6 passed, 1 skipped, 392 deselected in 16.85s
+triton_attn_dkdv_skip_diag_tile  CAUGHT                 1 failed, 1 skipped, 392 deselected in 12.45s
+triton_attn_dq_strict_mask       CAUGHT                 1 failed, 2 passed, 1 skipped, 392 deselected in 13.70s
+cuda_gemm_reg_drop_k_tile        CAUGHT                 1 failed, 1 skipped, 403 deselected in 7.75s
+cuda_gemm_tc_wrong_b_fragment    CAUGHT                 1 failed, 1 passed, 1 skipped, 402 deselected in 5.66s
+triton_gemm_drop_last_k          CAUGHT                 1 failed, 1 skipped, 402 deselected in 9.09s
+caught 22 / 22; every source restored
+== attention benchmark 03:24:28
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+attention    torch  forward    0.2509 ms   102.7 TFLOP/s  62.2% of peak
+attention    torch backward    0.9595 ms    67.1 TFLOP/s  40.6% of peak
+attention  compile  forward    0.2488 ms   103.6 TFLOP/s  62.7% of peak
+attention  compile backward    1.0204 ms    63.1 TFLOP/s  38.2% of peak
+attention     cuda  forward    0.3215 ms    80.1 TFLOP/s  48.5% of peak
+attention     cuda backward    1.5360 ms    41.9 TFLOP/s  25.4% of peak
+attention   triton  forward    0.2254 ms   114.3 TFLOP/s  69.2% of peak
+attention   triton backward    1.7638 ms    36.5 TFLOP/s  22.1% of peak
+wrote results/2026-12-05-rtx4090-s3/attention.csv
+== GEMM benchmark 03:24:46
+ attn_qkv     torch    0.3942 ms   147.1 TFLOP/s  89.0% of peak, max|diff| 0
+ attn_qkv cuda_smem   12.6475 ms     4.6 TFLOP/s   2.8% of peak, max|diff| 0.5
+ attn_qkv  cuda_reg    1.8463 ms    31.4 TFLOP/s  19.0% of peak, max|diff| 0.5
+ attn_qkv   cuda_tc    0.6103 ms    95.0 TFLOP/s  57.5% of peak, max|diff| 0
+ attn_qkv    triton    0.3830 ms   151.4 TFLOP/s  91.6% of peak, max|diff| 0
+attn_proj     torch    0.1331 ms   145.2 TFLOP/s  87.9% of peak, max|diff| 0
+attn_proj cuda_smem    4.3331 ms     4.5 TFLOP/s   2.7% of peak, max|diff| 0.5
+attn_proj  cuda_reg    0.6543 ms    29.5 TFLOP/s  17.9% of peak, max|diff| 0.5
+attn_proj   cuda_tc    0.2458 ms    78.6 TFLOP/s  47.6% of peak, max|diff| 0
+attn_proj    triton    0.1311 ms   147.5 TFLOP/s  89.3% of peak, max|diff| 0
+   mlp_fc     torch    0.5760 ms   134.2 TFLOP/s  81.2% of peak, max|diff| 0
+   mlp_fc cuda_smem   17.1493 ms     4.5 TFLOP/s   2.7% of peak, max|diff| 0.5
+   mlp_fc  cuda_reg    2.8181 ms    27.4 TFLOP/s  16.6% of peak, max|diff| 0.5
+   mlp_fc   cuda_tc    0.8904 ms    86.8 TFLOP/s  52.6% of peak, max|diff| 0
+   mlp_fc    triton    0.4936 ms   156.6 TFLOP/s  94.8% of peak, max|diff| 0
+ mlp_proj     torch    0.9288 ms    83.2 TFLOP/s  50.4% of peak, max|diff| 0
+ mlp_proj cuda_smem   17.3976 ms     4.4 TFLOP/s   2.7% of peak, max|diff| 1
+ mlp_proj  cuda_reg    2.8682 ms    27.0 TFLOP/s  16.3% of peak, max|diff| 1
+ mlp_proj   cuda_tc    0.7200 ms   107.4 TFLOP/s  65.0% of peak, max|diff| 1
+ mlp_proj    triton    0.5473 ms   141.2 TFLOP/s  85.5% of peak, max|diff| 1
+  lm_head     torch    9.5206 ms   133.0 TFLOP/s  80.5% of peak, max|diff| 0
+  lm_head cuda_smem  299.5804 ms     4.2 TFLOP/s   2.6% of peak, max|diff| 0.5
+  lm_head  cuda_reg   49.6055 ms    25.5 TFLOP/s  15.4% of peak, max|diff| 0.5
+  lm_head   cuda_tc   16.2565 ms    77.9 TFLOP/s  47.1% of peak, max|diff| 0
+  lm_head    triton    9.4480 ms   134.0 TFLOP/s  81.1% of peak, max|diff| 0
+wrote results/2026-12-05-rtx4090-s3/gemm.csv
+== tp_eager_mb16_fused_cuda 03:25:23
+              mode: eager
+               ops: cuda
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 0.503
+         median_ms: 158.82701110839844
+            min_ms: 153.68585205078125
+            max_ms: 174.23052978515625
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 103156.25714833871
+     tok_per_s_min: 94036.33232478326
+     tok_per_s_max: 106607.08049161454
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 88.2381128345677
+           mfu_pct: 53.41290123157852
+      peak_mem_gib: 10.22616720199585
+wrote results/2026-12-05-rtx4090-s3/tp_eager_mb16_fused_cuda.csv
+== tp_eager_mb16_fused_cuda_attention_torch 03:25:37
+              mode: eager
+               ops: cuda,attention=torch
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 0.739
+         median_ms: 151.10655975341797
+            min_ms: 147.10047912597656
+            max_ms: 161.46432495117188
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 108426.79514864278
+     tok_per_s_min: 101471.33123651095
+     tok_per_s_max: 111379.65081656039
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 92.74644165170331
+           mfu_pct: 56.141913832750184
+      peak_mem_gib: 9.944928646087646
+wrote results/2026-12-05-rtx4090-s3/tp_eager_mb16_fused_cuda_attention_torch.csv
+== tp_eager_mb16_fused_triton 03:25:51
+              mode: eager
+               ops: triton
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 1.364
+         median_ms: 150.8063735961914
+            min_ms: 147.31138610839844
+            max_ms: 170.1261749267578
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 108642.62304901531
+     tok_per_s_min: 96304.99249779516
+     tok_per_s_max: 111220.18760955725
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 92.93105717724079
+           mfu_pct: 56.253666572179654
+      peak_mem_gib: 10.22616720199585
+wrote results/2026-12-05-rtx4090-s3/tp_eager_mb16_fused_triton.csv
+== tp_eager_mb16_fused_triton_attention_torch 03:26:05
+              mode: eager
+               ops: triton,attention=torch
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 1.748
+         median_ms: 147.8682098388672
+            min_ms: 142.60121154785156
+            max_ms: 166.00592041015625
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 110801.3684473068
+     tok_per_s_min: 98695.27520174893
+     tok_per_s_max: 114893.83450646314
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 94.77761137861738
+           mfu_pct: 57.3714354592115
+      peak_mem_gib: 9.944928646087646
+wrote results/2026-12-05-rtx4090-s3/tp_eager_mb16_fused_triton_attention_torch.csv
+== tp_eager_mb16_fused_torch_attention_cuda 03:26:19
+              mode: eager
+               ops: torch,attention=cuda
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 0.578
+         median_ms: 205.2033462524414
+            min_ms: 185.48428344726562
+            max_ms: 214.2473602294922
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 79842.75256332508
+     tok_per_s_min: 76472.35411652303
+     tok_per_s_max: 88330.93400421753
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 68.29613640958479
+           mfu_pct: 41.3414869307414
+      peak_mem_gib: 17.8000807762146
+wrote results/2026-12-05-rtx4090-s3/tp_eager_mb16_fused_torch_attention_cuda.csv
+== tp_eager_mb16_fused_torch_attention_triton 03:26:35
+              mode: eager
+               ops: torch,attention=triton
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 1.615
+         median_ms: 187.22611236572266
+            min_ms: 178.00624084472656
+            max_ms: 218.87689208984375
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 87509.16094436613
+     tok_per_s_min: 74854.8640451033
+     tok_per_s_max: 92041.7167524572
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 74.85385211644117
+           mfu_pct: 45.311048496635095
+      peak_mem_gib: 17.8000807762146
+wrote results/2026-12-05-rtx4090-s3/tp_eager_mb16_fused_torch_attention_triton.csv
+== tp_compile_mb16_fused_cuda 03:26:52
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.layernorm_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.attention_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.bias_residual_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.gelu_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.cross_entropy_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+              mode: compile
+               ops: cuda
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 9.405
+         median_ms: 158.81676483154297
+            min_ms: 155.5548095703125
+            max_ms: 173.83404541015625
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 103162.91241279544
+     tok_per_s_min: 94250.8123845501
+     tok_per_s_max: 105326.21939017739
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 88.2438056349107
+           mfu_pct: 53.41634723662875
+      peak_mem_gib: 10.22982931137085
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_cuda.csv
+== tp_compile_mb16_fused_cuda_attention_torch 03:27:17
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.layernorm_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.bias_residual_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.gelu_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.cross_entropy_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+              mode: compile
+               ops: cuda,attention=torch
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 6.609
+         median_ms: 154.51750946044922
+            min_ms: 148.0028533935547
+            max_ms: 168.4265899658203
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 106033.29070737901
+     tok_per_s_min: 97276.8017408943
+     tok_per_s_max: 110700.56843048338
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 90.69907854648162
+           mfu_pct: 54.902589919177736
+      peak_mem_gib: 9.952374935150146
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_cuda_attention_torch.csv
+== tp_compile_mb16_fused_triton 03:27:41
+              mode: compile
+               ops: triton
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 42.026
+         median_ms: 164.3566131591797
+            min_ms: 157.40928649902344
+            max_ms: 190.36671447753906
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 99685.67546553217
+     tok_per_s_min: 86065.46603993163
+     tok_per_s_max: 104085.34568957369
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 85.26943612416032
+           mfu_pct: 51.61588143108979
+      peak_mem_gib: 13.19503927230835
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_triton.csv
+== tp_compile_mb16_fused_triton_attention_torch 03:28:40
+              mode: compile
+               ops: triton,attention=torch
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 41.587
+         median_ms: 160.8248291015625
+            min_ms: 156.3811798095703
+            max_ms: 181.77731323242188
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 101874.81678997051
+     tok_per_s_min: 90132.25967891433
+     tok_per_s_max: 104769.6405664112
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 87.14199048524802
+           mfu_pct: 52.7493889135884
+      peak_mem_gib: 12.913617610931396
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_triton_attention_torch.csv
+== tp_compile_mb16_fused_torch_attention_cuda 03:29:39
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:2949: UserWarning: Dynamo does not know how to trace the builtin `gptk_cuda.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.attention_fwd.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+              mode: compile
+               ops: torch,attention=cuda
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 13.376
+         median_ms: 148.8358383178711
+            min_ms: 144.60006713867188
+            max_ms: 181.77430725097656
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 110081.01398944271
+     tok_per_s_min: 90133.75018604
+     tok_per_s_max: 113305.61820754687
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 94.16143239257202
+           mfu_pct: 56.99844575821552
+      peak_mem_gib: 10.22470235824585
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_torch_attention_cuda.csv
+== tp_compile_mb16_fused_torch_attention_triton 03:30:08
+              mode: compile
+               ops: torch,attention=triton
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 39.549
+         median_ms: 146.15497589111328
+            min_ms: 143.24850463867188
+            max_ms: 159.06405639648438
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 112100.18612165637
+     tok_per_s_min: 103002.52848551219
+     tok_per_s_max: 114374.6668862393
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 95.88859798930824
+           mfu_pct: 58.043945514109105
+      peak_mem_gib: 11.660921096801758
+wrote results/2026-12-05-rtx4090-s3/tp_compile_mb16_fused_torch_attention_triton.csv
+clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu
+2565 MHz, 10501 MHz, 47
+== done 03:31:03

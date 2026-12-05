@@ -1,0 +1,23 @@
+== verify data 03:33:39
+27/27 shards match the manifest
+== run torch_s1 03:33:49
+== done torch_s1: {"step": 199, "loss": 6.142561912536621, "lr": 6.004112230777436e-05, "grad_norm": 0.2334023267030716, "dt": 4.174278771999525, "tok_per_s": 125599.66131559065, 03:49:38
+== run cuda_s1 03:49:38
+== done cuda_s1: {"step": 199, "loss": 6.130566596984863, "lr": 6.004112230777436e-05, "grad_norm": 0.2723625898361206, "dt": 4.635293851984898, "tok_per_s": 113107.82374142096, 04:05:53
+== run triton_s1 04:05:53
+== done triton_s1: {"step": 199, "loss": 6.119574069976807, "lr": 6.004112230777436e-05, "grad_norm": 0.33140280842781067, "dt": 4.39278290499351, "tok_per_s": 119352.13083351192, 04:21:23
+== run torch_s2 04:21:23
+== done torch_s2: {"step": 199, "loss": 6.028055667877197, "lr": 6.004112230777436e-05, "grad_norm": 0.28681984543800354, "dt": 4.136946035985602, "tok_per_s": 126733.1010459003, 04:36:23
+== run cuda_s2 04:36:23
+== done cuda_s2: {"step": 199, "loss": 6.033802509307861, "lr": 6.004112230777436e-05, "grad_norm": 0.26988649368286133, "dt": 4.534749857994029, "tok_per_s": 115615.63844051182 04:52:22
+== run triton_s2 04:52:22
+== done triton_s2: {"step": 199, "loss": 6.044830322265625, "lr": 6.004112230777436e-05, "grad_norm": 0.27251046895980835, "dt": 4.3712001419917215, "tok_per_s": 119941.4309501532 05:07:48
+== run torch_s3 05:07:48
+== done torch_s3: {"step": 199, "loss": 6.075550556182861, "lr": 6.004112230777436e-05, "grad_norm": 0.3297434151172638, "dt": 4.13406932700309, "tok_per_s": 126821.28879054674,  05:22:42
+== run cuda_s3 05:22:42
+== FAILED cuda_s3 (attempt 1), see cuda_s3.txt 05:22:45
+== FAILED cuda_s3 (attempt 2), see cuda_s3.txt 05:22:48
+== run triton_s3 05:22:48
+== FAILED triton_s3 (attempt 1), see triton_s3.txt 05:22:51
+== FAILED triton_s3 (attempt 2), see triton_s3.txt 05:22:54
+== run torch_s1_repeat 05:22:54
