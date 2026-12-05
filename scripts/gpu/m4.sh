@@ -5,6 +5,8 @@
 # Usage: scripts/gpu/m4.sh results/<session> [arms]
 #   arms: space-separated subset of "torch cuda triton" (default all three; a backend that
 #   failed its M3 correctness tests is left out, and that is recorded)
+#   M4_RUNS (environment): if set, only these run names, e.g. "cuda_s3 triton_s3" (used to
+#   rerun runs lost to a machine failure; a deviation recorded in docs/M4_EQUIVALENCE.md)
 set -euo pipefail
 OUT=${1:?results dir}; ARMS=${2:-"torch cuda triton"}
 cd "$(dirname "$0")/../.."
@@ -29,6 +31,7 @@ arm_flags() {
 run() {  # name arm seed
   local name=$1 arm=$2 seed=$3
   [[ " $ARMS " == *" $arm "* ]] || { log "skip $name (arm not run)"; return; }
+  [[ -z "${M4_RUNS:-}" || " $M4_RUNS " == *" $name "* ]] || return 0
   log "run $name"
   # a crash is rerun once with the same settings (pre-registered); a second crash is recorded
   for attempt in 1 2; do

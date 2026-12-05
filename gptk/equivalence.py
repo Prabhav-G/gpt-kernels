@@ -6,6 +6,9 @@ t-tests (TOST) at alpha = 0.05: the backend is called equivalent if the 90% conf
 interval of the mean difference lies inside (-DELTA, +DELTA).
 
     python -m gptk.equivalence runs/m4 > results/<session>/m4_equivalence.txt
+
+Several directories may be given when the runs were split over sessions (a deviation recorded in
+docs/M4_EQUIVALENCE.md); each run must then be found in exactly one of them.
 """
 
 from __future__ import annotations
@@ -97,13 +100,24 @@ def read_val_losses(run_dir: Path) -> dict[int, float]:
     return out
 
 
-def analyze(root: Path) -> str:
+def find_run(roots: tuple[Path, ...], name: str) -> Path | None:
+    """The directory of run `name` among `roots`; an error if more than one root has it."""
+    found = [r / name for r in roots if (r / name / "log.jsonl").exists()]
+    if len(found) > 1:
+        raise ValueError(f"run {name} found in more than one directory: {found}")
+    return found[0] if found else None
+
+
+def analyze(*roots: Path) -> str:
+    if not roots:
+        raise ValueError("need at least one directory")
     runs = {}
     for be in (REFERENCE, *BACKENDS):
         for s in SEEDS:
-            d = root / f"{be}_s{s}"
-            runs[be, s] = read_val_losses(d) if (d / "log.jsonl").exists() else None
-    lines = [f"M4 equivalence analysis (docs/M4_EQUIVALENCE.md), runs in {root}", ""]
+            d = find_run(roots, f"{be}_s{s}")
+            runs[be, s] = read_val_losses(d) if d else None
+    where = ", ".join(str(r) for r in roots)
+    lines = [f"M4 equivalence analysis (docs/M4_EQUIVALENCE.md), runs in {where}", ""]
     lines.append(f"Final validation loss (step {FINAL_STEP}):")
     for be in (REFERENCE, *BACKENDS):
         vals = [runs[be, s].get(FINAL_STEP) if runs[be, s] else None for s in SEEDS]
@@ -134,8 +148,8 @@ def analyze(root: Path) -> str:
         m = sum(ref) / len(ref)
         sd = math.sqrt(sum((x - m) ** 2 for x in ref) / (len(ref) - 1))
         lines.append(f"  seed-to-seed sd of the torch final loss: {sd:.5f} (n={len(ref)})")
-    rep = root / f"{REFERENCE}_s{SEEDS[0]}_repeat"
-    if (rep / "log.jsonl").exists() and runs[REFERENCE, SEEDS[0]]:
+    rep = find_run(roots, f"{REFERENCE}_s{SEEDS[0]}_repeat")
+    if rep and runs[REFERENCE, SEEDS[0]]:
         a = read_val_losses(rep).get(FINAL_STEP)
         b = runs[REFERENCE, SEEDS[0]].get(FINAL_STEP)
         if a is not None and b is not None:
@@ -146,8 +160,9 @@ def analyze(root: Path) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)  # fmt: skip
-    ap.add_argument("root", type=Path, help="directory holding <backend>_s<seed>/log.jsonl")
-    print(analyze(ap.parse_args().root))
+    ap.add_argument("roots", type=Path, nargs="+",
+                    help="directories holding <backend>_s<seed>/log.jsonl")  # fmt: skip
+    print(analyze(*ap.parse_args().roots))
 
 
 if __name__ == "__main__":

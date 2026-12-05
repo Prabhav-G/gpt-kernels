@@ -100,4 +100,4 @@ anything about other models or hardware.
 
 | Date | Deviation | Reason |
 |---|---|---|
-| | none yet | |
+| 2026-12-05 | The three runs not completed in session 3 (`cuda_s3`, `triton_s3`, `torch_s1_repeat`) are run in a new session on another RTX 4090 (Community Cloud), after the M3 correctness tests pass again there. The analysis reads both sessions' runs (`python -m gptk.equivalence <session 3>/m4 <session 4>/m4`). For seed 3, `torch_s3` and the custom runs are therefore on different machines of the same GPU model | The GPU of the session 3 machine stopped working at 05:22 UTC (CUDA initialisation failed; R-026). The failure rule's single rerun happened on the same broken machine within seconds, so neither attempt trained a step: the rule's intent (a lost machine is rerun once) was not met. Decided by the project owner after R-026 was logged; seeds 1–2 and `torch_s3` had been seen, and the decision does not depend on them. The incomplete result (R-026) stays in the log |

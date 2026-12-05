@@ -72,3 +72,28 @@ def test_non_finite_loss_is_refused(tmp_path):
     _write_run(tmp_path, "cuda_s1", 3.9, nan=True)
     with pytest.raises(ValueError, match="non-finite"):
         analyze(tmp_path)
+
+
+def test_analyze_runs_split_over_two_directories(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    for s, base in zip((1, 2, 3), (3.90, 3.95, 3.92), strict=True):
+        _write_run(a, f"torch_s{s}", base)
+        _write_run(a if s < 3 else b, f"cuda_s{s}", base + 0.001 * s)
+        _write_run(a if s < 3 else b, f"triton_s{s}", base + 0.05)
+    _write_run(b, "torch_s1_repeat", 3.9002)
+    split = analyze(a, b)
+    _write_run(tmp_path / "one", "x", 0.0)  # build the same runs in one directory to compare
+    one = tmp_path / "one"
+    for s, base in zip((1, 2, 3), (3.90, 3.95, 3.92), strict=True):
+        _write_run(one, f"torch_s{s}", base)
+        _write_run(one, f"cuda_s{s}", base + 0.001 * s)
+        _write_run(one, f"triton_s{s}", base + 0.05)
+    _write_run(one, "torch_s1_repeat", 3.9002)
+    assert split.splitlines()[1:] == analyze(one).splitlines()[1:]
+
+
+def test_analyze_refuses_a_run_found_twice(tmp_path):
+    _write_run(tmp_path / "a", "cuda_s1", 3.9)
+    _write_run(tmp_path / "b", "cuda_s1", 3.9)
+    with pytest.raises(ValueError, match="more than one"):
+        analyze(tmp_path / "a", tmp_path / "b")

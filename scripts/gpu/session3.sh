@@ -4,6 +4,8 @@
 # runs. An arm runs in M4 only if its backend passed every M3 correctness test in this session
 # (docs/M4_EQUIVALENCE.md): no failed pytest test of that backend and, for CUDA, every
 # sanitizer clean. Run inside tmux on the pod: scripts/gpu/session3.sh results/<session>
+# Session 4 uses the same script with M4_RUNS set to the runs lost in session 3 (passed on to
+# m4.sh).
 set -uo pipefail
 OUT=${1:?results dir}
 cd "$(dirname "$0")/../.."
