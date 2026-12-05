@@ -9,6 +9,7 @@ Every rented GPU session, with its cost. The running total is reported at each m
 | Date | Provider | GPU (hardware ID) | Hours | Rate ($/h) | Cost ($) | Running total ($) | Commit | What was done |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-05 | Runpod (Secure Cloud, US-NC-1) | RTX 4090 (HW-1) | 0.38 (00:15–00:38 UTC) | 0.89 | 0.29 | 0.29 | 54135b0 → ba2fd67 | Session 1 (M1 baselines, R-007, R-008) and, on the same pod, M2 CUDA/Triton kernel tests, sanitizers, planted bugs and benchmarks (R-009 to R-013) |
+| 2026-12-05 | Runpod (Secure Cloud, EU-RO-1) | RTX 4090 (HW-1) | 0.46 (01:38–02:06 UTC) | 0.89 | 0.40 | 0.69 | 8d7e2a8 | Session 2: M3 verification (R-015 to R-020), resume rehearsal (R-021), data rebuilt on the pod (R-022). Secure Cloud because no Community 4090 on a CUDA 13 host was free for about 1 h of checks (owner's decision). M4 not run: the owner chose to run it later on Community Cloud. Cost = balance drop $9.66 → $9.26 read right after deletion |
 
 ## Cost plan
 
@@ -102,3 +103,9 @@ measured tokens/s the hours and cost of the main runs.
      pre-registered equivalence runs (docs/M4_EQUIVALENCE.md). About 2.7 h.
 - **Expected:** steps 1–3 about 1.5 h ($0.5 Community, $1.35 Secure); with step 4 about
   4.2 h ($1.4 Community, $3.75 Secure).
+- **Outcome:** steps 1–3 took 0.46 h on Secure Cloud ($0.40); step 4 deferred to Community
+  Cloud by the owner. The pod's self-deletion did not work (its built-in key is refused by
+  `runpodctl`, "Unauthorized"), so the pod was deleted by hand; future sessions do not rely on
+  it. Before M4: the CUDA attention runs at 40% of the model's throughput (R-018, R-020), so the
+  `cuda` arm's ten-run budget would grow from about 15 to about 36 minutes per run unless the
+  kernel is fixed first.

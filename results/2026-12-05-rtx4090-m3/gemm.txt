@@ -1,0 +1,28 @@
+ attn_qkv     torch    0.3891 ms   149.0 TFLOP/s  90.2% of peak, max|diff| 0
+/root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+ attn_qkv cuda_smem   12.5041 ms     4.6 TFLOP/s   2.8% of peak, max|diff| 0.5
+ attn_qkv  cuda_reg    1.8177 ms    31.9 TFLOP/s  19.3% of peak, max|diff| 0.5
+ attn_qkv   cuda_tc    0.5930 ms    97.8 TFLOP/s  59.2% of peak, max|diff| 0
+ attn_qkv    triton    0.3543 ms   163.7 TFLOP/s  99.1% of peak, max|diff| 0
+attn_proj     torch    0.1282 ms   150.8 TFLOP/s  91.3% of peak, max|diff| 0
+attn_proj cuda_smem    4.2691 ms     4.5 TFLOP/s   2.7% of peak, max|diff| 0.5
+attn_proj  cuda_reg    0.6366 ms    30.4 TFLOP/s  18.4% of peak, max|diff| 0.5
+attn_proj   cuda_tc    0.2273 ms    85.0 TFLOP/s  51.5% of peak, max|diff| 0
+attn_proj    triton    0.1249 ms   154.7 TFLOP/s  93.6% of peak, max|diff| 0
+   mlp_fc     torch    0.4823 ms   160.3 TFLOP/s  97.0% of peak, max|diff| 0
+   mlp_fc cuda_smem   16.9262 ms     4.6 TFLOP/s   2.8% of peak, max|diff| 0.5
+   mlp_fc  cuda_reg    2.4182 ms    32.0 TFLOP/s  19.4% of peak, max|diff| 0.5
+   mlp_fc   cuda_tc    0.7916 ms    97.7 TFLOP/s  59.1% of peak, max|diff| 0
+   mlp_fc    triton    0.4701 ms   164.4 TFLOP/s  99.5% of peak, max|diff| 0
+ mlp_proj     torch    0.4863 ms   159.0 TFLOP/s  96.2% of peak, max|diff| 0
+ mlp_proj cuda_smem   17.0277 ms     4.5 TFLOP/s   2.7% of peak, max|diff| 1
+ mlp_proj  cuda_reg    2.2979 ms    33.6 TFLOP/s  20.4% of peak, max|diff| 1
+ mlp_proj   cuda_tc    0.6698 ms   115.4 TFLOP/s  69.9% of peak, max|diff| 1
+ mlp_proj    triton    0.4598 ms   168.1 TFLOP/s 101.8% of peak, max|diff| 1
+  lm_head     torch    7.7128 ms   164.1 TFLOP/s  99.4% of peak, max|diff| 0
+  lm_head cuda_smem  296.9733 ms     4.3 TFLOP/s   2.6% of peak, max|diff| 0.5
+  lm_head  cuda_reg   40.2596 ms    31.4 TFLOP/s  19.0% of peak, max|diff| 0.5
+  lm_head   cuda_tc   15.6703 ms    80.8 TFLOP/s  48.9% of peak, max|diff| 0
+  lm_head    triton    7.7823 ms   162.7 TFLOP/s  98.5% of peak, max|diff| 0
+wrote results/2026-12-05-rtx4090-m3/gemm.csv

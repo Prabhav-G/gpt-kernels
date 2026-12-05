@@ -1,0 +1,2 @@
+mode,ops,micro_batch,seq_len,precision,fused_adamw,first_step_s,median_ms,min_ms,max_ms,runs,warmup,l2_flushed,tok_per_s_median,tok_per_s_min,tok_per_s_max,flops_per_token,hw,achieved_tflops,mfu_pct,peak_mem_gib
+eager,cuda,16,1024,bf16-autocast,True,0.565,339.59234619140625,339.19384765625,341.08416748046875,30,10,False,48246.08146723483,48035.064544408044,48302.76289858911,855383040,HW-1,41.26887983353098,24.981162126834736,10.22616720199585

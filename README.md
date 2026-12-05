@@ -25,9 +25,9 @@ Every reported number comes from a logged run in [RESULTS_LOG.md](RESULTS_LOG.md
 | M0: repository, CI, design document | done |
 | M1: PyTorch reference model, data pipeline, training loop | done (GPU baselines R-007) |
 | M2: elementwise and reduction kernels (CUDA + Triton) | kernels written, tested, sanitized and benchmarked (R-009 to R-013); profiling pending (counters blocked on Runpod, R-008) |
-| M3: GEMM study and FlashAttention-style attention | kernels and tests written (CUDA SIMT + tensor-core attention, Triton attention, three CUDA GEMMs and a Triton GEMM); GPU verification pending. Training data prepared and verified (R-014) |
+| M3: GEMM study and FlashAttention-style attention | verified on the GPU (R-015 to R-020): every kernel test passes, sanitizers clean, 22/22 planted bugs caught. Triton attention within 10% of SDPA; Triton GEMM matches cuBLAS. Negative result: the CUDA attention is 13–25× slower than SDPA and needs a rewrite |
 | M4: integration and equivalence test | test pre-registered ([docs/M4_EQUIVALENCE.md](docs/M4_EQUIVALENCE.md)): runs, endpoint, margin and decision rule fixed before any run; op-based AdamW wired into training |
-| M5: main training run and evaluation | token budget fixed (2.52B tokens per run, DESIGN.md section 6); launch, data-rebuild and resume-rehearsal scripts ready |
+| M5: main training run and evaluation | token budget fixed (2.52B tokens per run, DESIGN.md section 6); launch and data-rebuild scripts ready; resume rehearsal passed on the GPU (R-021, R-022) |
 | M6: write-up | not started |
 
 Measured so far (RTX 4090; every number traces to a row in RESULTS_LOG.md):
@@ -42,6 +42,14 @@ Measured so far (RTX 4090; every number traces to a row in RESULTS_LOG.md):
 - With them, eager training runs at 121k (CUDA) and 122k (Triton) tokens/s and uses 7.6 GiB
   less memory, still 4–5% behind `torch.compile`; the hand-written CUDA kernels are no faster than
   `torch.compile` on every op so far, Triton within 3% (R-012, R-013).
+- Attention and GEMMs (R-015 to R-020): every kernel test passes on the GPU and all 22 planted
+  bugs are caught. The Triton attention runs within 10% of PyTorch's SDPA (forward 9% faster,
+  backward 10% slower), and a whole training step with all-Triton ops reaches 119k tokens/s in
+  eager mode. The autotuned Triton GEMM matches cuBLAS on the model's shapes; the hand-written
+  CUDA GEMMs reach 3%, 18–20% and 49–70% of peak (tiled, register-blocked, `mma.sync`). The
+  CUDA attention is 13–25× slower than SDPA (a negative result; it needs a rewrite).
+- Runs with the custom kernels are bit-reproducible on the GPU, and resuming from a checkpoint
+  is exact for them (R-021).
 
 ## Layout
 

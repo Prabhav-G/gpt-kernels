@@ -30,3 +30,7 @@ Notes:
   variation; the measured clocks are recorded with every result.
 - HW-1: 165.2 TFLOP/s is the GeForce rate for bf16 with fp32 accumulation (what cuBLAS and
   PyTorch autocast use); the fp16-accumulate rate is twice that and is not used here.
+- HW-1, session 2 (2026-12-05): a different Runpod Secure Cloud pod (EU-RO-1) with the same GPU
+  model, driver (595.112.07) and CUDA (13.2); results from it carry the HW-1 ID and name the
+  data center. Comparisons across the two pods (for example R-020 against R-007) cross
+  machines and are marked as such.

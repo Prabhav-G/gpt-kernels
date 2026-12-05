@@ -13,7 +13,13 @@ The model does not use these: it keeps cuBLAS unless one is faster at its shapes
 
 from __future__ import annotations
 
+import os
+
 import torch
+
+# Same floating-point contraction setting as the model's Triton kernels (gptk/ops/triton_ops.py),
+# set before Triton reads it.
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
 
 IMPLS = ("torch", "cuda_smem", "cuda_reg", "cuda_tc", "triton")
 _CUDA_ALGO = {"cuda_smem": 0, "cuda_reg": 1, "cuda_tc": 2}

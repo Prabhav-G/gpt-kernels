@@ -1,0 +1,23 @@
+cuda_gelu_skip_last              CAUGHT                 1 failed, 1 skipped, 394 deselected in 2.81s
+cuda_bias_wrong_column           CAUGHT                 1 failed, 1 skipped, 399 deselected in 3.09s
+cuda_colsum_no_sync              CAUGHT                 1 failed, 4 passed, 1 skipped, 377 deselected in 3.31s
+cuda_ln_unbiased_var             CAUGHT                 1 failed, 1 skipped, 388 deselected in 3.31s
+cuda_ce_drop_last_warp           CAUGHT                 1 failed, 1 skipped, 394 deselected in 3.17s
+cuda_adamw_chunk_end             CAUGHT                 1 failed, 1 skipped, 408 deselected in 3.52s
+triton_gelu_skip_last            CAUGHT                 1 failed, 1 skipped, 394 deselected in 2.10s
+triton_ln_unbiased_var           CAUGHT                 1 failed, 1 skipped, 388 deselected in 2.22s
+triton_ce_no_rescale             CAUGHT                 1 failed, 1 skipped, 394 deselected in 2.16s
+triton_colsum_drop_chunk         CAUGHT                 1 failed, 1 skipped, 377 deselected in 2.08s
+triton_adamw_wrong_momentum      CAUGHT                 1 failed, 1 passed, 1 skipped, 408 deselected in 2.82s
+cuda_attn_simt_skip_diag         CAUGHT                 1 failed, 2 passed, 1 skipped, 388 deselected, 1 warning in 4.03s
+cuda_attn_simt_dq_no_scale       CAUGHT                 1 failed, 2 passed, 1 skipped, 388 deselected, 1 warning in 3.93s
+cuda_attn_delta_zero             CAUGHT                 1 failed, 1 skipped, 388 deselected, 1 warning in 3.96s
+cuda_attn_tc_no_rescale          CAUGHT                 1 failed, 7 passed, 1 skipped, 388 deselected, 1 warning in 4.17s
+cuda_attn_tc_dkdv_skip_diag_tile CAUGHT                 1 failed, 1 passed, 1 skipped, 388 deselected, 1 warning in 4.19s
+triton_attn_no_rescale           CAUGHT                 1 failed, 6 passed, 1 skipped, 388 deselected in 7.32s
+triton_attn_dkdv_skip_diag_tile  CAUGHT                 1 failed, 1 skipped, 388 deselected in 5.74s
+triton_attn_dq_strict_mask       CAUGHT                 1 failed, 2 passed, 1 skipped, 388 deselected in 6.02s
+cuda_gemm_reg_drop_k_tile        CAUGHT                 1 failed, 1 skipped, 399 deselected in 3.49s
+cuda_gemm_tc_wrong_b_fragment    CAUGHT                 1 failed, 1 passed, 1 skipped, 398 deselected in 2.88s
+triton_gemm_drop_last_k          CAUGHT                 1 failed, 1 skipped, 398 deselected, 1 warning in 4.10s
+caught 22 / 22; every source restored

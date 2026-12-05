@@ -1,0 +1,3 @@
+cuda attention fwd  torch.bfloat16 D=64  H=12 median    6.095 ms
+cuda attention fwd   torch.float32 D=64  H=12 median    8.623 ms
+cuda attention fwd  torch.bfloat16 D=128 H=6  median    4.922 ms

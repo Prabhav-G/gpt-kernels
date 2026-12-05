@@ -1,0 +1,24 @@
+...........................sss.......................................... [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 52%]
+........................................................................ [ 70%]
+........................................................................ [ 87%]
+..................................F...............                       [100%]
+=================================== FAILURES ===================================
+____________________ test_unavailable_backend_fails_loudly _____________________
+
+    def test_unavailable_backend_fails_loudly():
+>       with pytest.raises((RuntimeError, NotImplementedError)):
+E       Failed: DID NOT RAISE any of (RuntimeError, NotImplementedError)
+
+tests/test_model.py:151: Failed
+=============================== warnings summary ===============================
+tests/test_gemm.py::test_gemm[triton-(1, 1, 1)]
+  /root/gpt-kernels/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+    warn_once(FP_FUSION_DEFAULT_WARNING)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gpt2_compat.py:7: could not import 'transformers': No module named 'transformers'
+SKIPPED [3] tests/test_eval_data.py:57: evaluation data not downloaded
+1 failed, 406 passed, 4 skipped, 1 warning in 120.45s (0:02:00)

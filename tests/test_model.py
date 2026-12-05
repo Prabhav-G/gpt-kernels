@@ -148,6 +148,9 @@ def test_ops_spec_parsing():
 
 
 def test_unavailable_backend_fails_loudly():
+    """On a machine without CUDA, asking for a GPU backend must raise, not fall back."""
+    if torch.cuda.is_available():
+        pytest.skip("the CUDA and Triton backends load on this machine")
     with pytest.raises((RuntimeError, NotImplementedError)):
         ops.get("gelu", "cuda")
     with pytest.raises((RuntimeError, NotImplementedError)):

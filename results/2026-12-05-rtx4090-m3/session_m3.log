@@ -1,0 +1,21 @@
+== pytest 01:41:55
+== sanitizer memcheck 01:43:57
+== sanitizer racecheck 01:44:03
+== sanitizer synccheck 01:44:22
+== sanitizer initcheck 01:44:26
+== planted bugs 01:44:31
+== attention benchmark 01:46:12
+== GEMM benchmark 01:46:23
+== tp_eager_mb16_fused_cuda 01:46:56
+== tp_eager_mb16_fused_cuda_attention_torch 01:47:14
+== tp_eager_mb16_fused_triton 01:47:23
+== tp_eager_mb16_fused_triton_attention_torch 01:47:33
+== tp_eager_mb16_fused_torch_attention_cuda 01:47:44
+== tp_eager_mb16_fused_torch_attention_triton 01:48:05
+== tp_compile_mb16_fused_cuda 01:48:16
+== tp_compile_mb16_fused_cuda_attention_torch 01:48:42
+== tp_compile_mb16_fused_triton 01:48:55
+== tp_compile_mb16_fused_triton_attention_torch 01:49:30
+== tp_compile_mb16_fused_torch_attention_cuda 01:49:58
+== tp_compile_mb16_fused_torch_attention_triton 01:50:23
+== done 01:50:51

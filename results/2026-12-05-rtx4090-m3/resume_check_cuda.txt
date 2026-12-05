@@ -1,0 +1,7 @@
+resume check, arm cuda: 12 steps, interrupted after 6
+       loss before interruption: max |b - a| 0.000e+00   max |c - a| 0.000e+00
+       loss  after interruption: max |b - a| 0.000e+00   max |c - a| 0.000e+00
+  grad_norm before interruption: max |b - a| 0.000e+00   max |c - a| 0.000e+00
+  grad_norm  after interruption: max |b - a| 0.000e+00   max |c - a| 0.000e+00
+PASS
+exit 0

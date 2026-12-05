@@ -1,0 +1,22 @@
+              mode: compile
+               ops: triton
+       micro_batch: 16
+           seq_len: 1024
+         precision: bf16-autocast
+       fused_adamw: True
+      first_step_s: 20.082
+         median_ms: 149.93605041503906
+            min_ms: 148.15744018554688
+            max_ms: 152.22256469726562
+              runs: 30
+            warmup: 10
+        l2_flushed: False
+  tok_per_s_median: 109273.25319459416
+     tok_per_s_min: 107631.87463424931
+     tok_per_s_max: 110585.06396628672
+   flops_per_token: 855383040
+                hw: HW-1
+   achieved_tflops: 93.47048750828165
+           mfu_pct: 56.58019824956517
+      peak_mem_gib: 13.19503927230835
+wrote results/2026-12-05-rtx4090-m3/tp_compile_mb16_fused_triton.csv

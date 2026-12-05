@@ -1,0 +1,6 @@
+USDT:2026-12-05 02:04:37 7711:7711 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-05 02:04:37 7711:7711 SyncActivityProfilerHandler.cpp:46] profiler_stop
+void gptk::(anonymous namespace)::fwd_tc<64>(__nv_bfloat16 const*, __nv_bfloat16 const*, _     6.074 ms x1
+void gptk::(anonymous namespace)::delta_kernel<__nv_bfloat16>(__nv_bfloat16 const*, __nv_b     0.038 ms x1
+void gptk::(anonymous namespace)::dkdv_tc<64>(__nv_bfloat16 const*, __nv_bfloat16 const*,      5.708 ms x1
+void gptk::(anonymous namespace)::dq_tc<64>(__nv_bfloat16 const*, __nv_bfloat16 const*, __     6.700 ms x1

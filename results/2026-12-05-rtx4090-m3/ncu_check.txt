@@ -1,0 +1,3 @@
+== Nsight Compute counter access
+scripts/gpu/env_check.sh: line 25: ncu: command not found
+RESULT: unclear, read results/2026-12-05-rtx4090-m3/ncu_check.txt

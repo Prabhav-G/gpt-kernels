@@ -42,6 +42,7 @@ include = ["gptk*"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["results"]  # raw outputs, kept exactly as they ran
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "NPY", "RUF"]

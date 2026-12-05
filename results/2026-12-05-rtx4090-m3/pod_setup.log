@@ -1,0 +1,25 @@
+== setup start 01:39:19
+8d7e2a8 Pre-register the M4 equivalence test, check the RTX 4090 peaks, prepare M5
+downloading uv 0.13.13 x86_64-unknown-linux-gnu
+installing to /root/.local/bin
+  uv
+  uvx
+everything's installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+WARN: The following commands are shadowed by other commands in your PATH: uv uvx
+== apt 01:39:20
+W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+debconf: delaying package configuration, since apt-utils is not installed
+== uv sync 01:40:04
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+ + xxhash==4.1.0
+Build cuda_13.2.r13.2/compiler.37953736_0
+2.15.0+cu132 13.2 3.9.0 NVIDIA GeForce RTX 4090
+== setup done 01:40:26

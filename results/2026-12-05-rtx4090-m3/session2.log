@@ -1,0 +1,8 @@
+== session2 start 01:41:53 8d7e2a8
+== env_check done 01:41:55
+== m3 done 01:50:51
+== data exit 0 01:50:51
+== resume_check baseline 01:50:51
+== resume_check cuda 01:53:59
+== resume_check triton 02:00:45
+== SESSION2 DONE 02:03:40
