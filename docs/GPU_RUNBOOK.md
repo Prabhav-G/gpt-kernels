@@ -30,12 +30,16 @@ Every session follows the same steps, so results are traceable and no paid time 
 4. **Record the environment and check the profiler:**
    `scripts/gpu/env_check.sh results/<YYYY-MM-DD>-<gpu>`. The first time each GPU type is
    used, add a row to `docs/HARDWARE.md` with the datasheet peaks and their source.
-5. **Run the session script,** for example `scripts/gpu/m1_baselines.sh HW-1 results/<dir>`.
+5. **Data, if the session trains on it:** `scripts/gpu/data_on_pod.sh results/<dir>` rebuilds
+   the shards from the pinned source and checks every hash against `data/MANIFEST.md`. Before
+   the first long (interruptible) training run on a machine, run
+   `python scripts/resume_check.py --arm <arm>` for each arm that will be trained.
+6. **Run the session script,** for example `scripts/gpu/m1_baselines.sh HW-1 results/<dir>`.
    Long runs go inside `tmux`, so a dropped SSH connection does not stop them.
    `compute-sanitizer`: memcheck, racecheck and synccheck may be limited to this project's
    kernels (`--kernel-name kns=gptk`); initcheck must not be, because it then misses the
    writes made by PyTorch's kernels and reports their outputs as uninitialized.
-6. **Copy results back** (`scp -r` the results directory) and stop the instance. Stopping
+7. **Copy results back** (`scp -r` the results directory) and stop the instance. Stopping
    ends GPU billing; deleting the volume ends storage billing.
 
 ## After the session

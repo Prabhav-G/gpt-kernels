@@ -36,6 +36,11 @@ change daily; the deploy screen on the day is what counts.
 2. Every session script runs unattended to the end; the pod is stopped as soon as results
    are copied off. No volumes are kept between sessions (no storage bill).
 3. Datasets are tokenized on the Mac (free) and uploaded, not prepared on a GPU pod.
+   **Changed 2026-12-05:** the data was tokenized on the Mac (R-014, 314 s), but uploading
+   its 4.8 GB from a home connection could keep a pod waiting for longer than rebuilding it.
+   The pod now rebuilds it from the same pinned source with `scripts/gpu/data_on_pod.sh`
+   (CPU work, run while the GPU does correctness tests) and must reproduce every SHA-256 in the
+   committed `data/MANIFEST.md`; any mismatch stops the session.
 4. Long training runs (M5) can go on an interruptible instance (Vast.ai), which is usually
    well below on-demand. This is safe because resume is bit-exact on CPU (tests/test_train.py; on the GPU, where some kernels are not deterministic, resume is checked before any interruptible run) and a checkpoint is
    written every 250 steps (≈131M tokens), so an interruption loses at most one interval.
@@ -80,3 +85,20 @@ Work, in order:
 
 What it decides: the micro-batch size, whether the baseline uses `torch.compile`, and from the
 measured tokens/s the hours and cost of the main runs.
+
+### Session 2 (M3 verification, resume rehearsal, M4): planned 2026-12-05
+
+- **GPU:** RTX 4090 (HW-1) on a CUDA 13 host: Community Cloud at $0.34/h if one is free,
+  otherwise Secure Cloud at $0.89/h (the owner's decision, 2026-12-05). The pod deletes itself
+  2.5 h after it starts unless the deadline is extended (`/root/deadline`).
+- **Work, in order** (each step's results copied off as soon as it finishes):
+  1. `scripts/gpu/env_check.sh`, then `scripts/gpu/data_on_pod.sh` started in the background.
+  2. `scripts/gpu/m3.sh HW-1 <results>`: all tests with saved output (also the Triton rerun
+     R-009 asked for), sanitizers on the new kernels, 22 planted bugs, attention and GEMM
+     benchmarks, whole-model throughput with the custom attention. About 1.2 h.
+  3. `scripts/resume_check.py` for the baseline and the custom arms (M5 preparation). About
+     0.25 h.
+  4. Only with the owner's go-ahead for its cost: `scripts/gpu/m4.sh <results>`, the ten
+     pre-registered equivalence runs (docs/M4_EQUIVALENCE.md). About 2.7 h.
+- **Expected:** steps 1–3 about 1.5 h ($0.5 Community, $1.35 Secure); with step 4 about
+  4.2 h ($1.4 Community, $3.75 Secure).

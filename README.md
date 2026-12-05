@@ -26,8 +26,8 @@ Every reported number comes from a logged run in [RESULTS_LOG.md](RESULTS_LOG.md
 | M1: PyTorch reference model, data pipeline, training loop | done (GPU baselines R-007) |
 | M2: elementwise and reduction kernels (CUDA + Triton) | kernels written, tested, sanitized and benchmarked (R-009 to R-013); profiling pending (counters blocked on Runpod, R-008) |
 | M3: GEMM study and FlashAttention-style attention | kernels and tests written (CUDA SIMT + tensor-core attention, Triton attention, three CUDA GEMMs and a Triton GEMM); GPU verification pending. Training data prepared and verified (R-014) |
-| M4: integration and equivalence test | not started |
-| M5: main training run and evaluation | not started |
+| M4: integration and equivalence test | test pre-registered ([docs/M4_EQUIVALENCE.md](docs/M4_EQUIVALENCE.md)): runs, endpoint, margin and decision rule fixed before any run; op-based AdamW wired into training |
+| M5: main training run and evaluation | token budget fixed (2.52B tokens per run, DESIGN.md section 6); launch, data-rebuild and resume-rehearsal scripts ready |
 | M6: write-up | not started |
 
 Measured so far (RTX 4090; every number traces to a row in RESULTS_LOG.md):

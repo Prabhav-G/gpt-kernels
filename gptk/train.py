@@ -23,6 +23,7 @@ import torch
 from gptk.config import GPTConfig, flops_per_token
 from gptk.data import TokenWindows, TrainBatches, shard_paths, val_batches
 from gptk.model import GPT
+from gptk.optim import OpsAdamW
 
 
 @dataclass
@@ -50,7 +51,8 @@ class TrainConfig:
     precision: str = "auto"  # "bf16" (autocast) or "fp32"; auto = bf16 on CUDA
     compile: bool = False
     ops: str = "torch"
-    fused_adamw: bool = False  # torch's fused AdamW (CUDA only); custom optimizer comes later
+    fused_adamw: bool = False  # torch's fused AdamW (CUDA only)
+    adamw_backend: str = ""  # "" = torch.optim.AdamW, else the `adamw` op of this backend
     model: dict = field(default_factory=dict)  # GPTConfig overrides
 
     @property
@@ -129,7 +131,7 @@ def save_checkpoint(
 
 # Settings that change the result of a run. Resuming with any of them changed is refused;
 # the others (output paths, device, logging, validation and checkpoint cadence, stop_at, ops
-# backends) may change between the two halves of a run.
+# and AdamW backends) may change between the two halves of a run.
 RESUME_INVARIANT = (
     "seed", "micro_batch", "seq_len", "batch_tokens", "max_steps", "warmup_steps", "lr",
     "min_lr_frac", "weight_decay", "beta1", "beta2", "eps", "grad_clip", "precision",
@@ -198,11 +200,16 @@ def train(c: TrainConfig, log=print) -> dict:
     mcfg = GPTConfig(**c.model)
     model = GPT(mcfg, ops_spec=c.ops).to(device)
     opt_kwargs = {"lr": c.lr, "betas": (c.beta1, c.beta2), "eps": c.eps}
-    if c.fused_adamw:
-        opt_kwargs["fused"] = True
+    if c.adamw_backend:
+        if c.fused_adamw:
+            raise ValueError("fused_adamw and adamw_backend are alternatives; set one")
+        opt = OpsAdamW(model.param_groups(c.weight_decay), c.adamw_backend, **opt_kwargs)
     else:
-        opt_kwargs["foreach"] = False
-    opt = torch.optim.AdamW(model.param_groups(c.weight_decay), **opt_kwargs)
+        if c.fused_adamw:
+            opt_kwargs["fused"] = True
+        else:
+            opt_kwargs["foreach"] = False
+        opt = torch.optim.AdamW(model.param_groups(c.weight_decay), **opt_kwargs)
     fwd = torch.compile(model) if c.compile else model
 
     ckpt_path = out / "ckpt.pt"

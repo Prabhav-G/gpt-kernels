@@ -219,6 +219,21 @@ embedding tables), and not to biases or LayerNorm parameters, as in GPT-2-style 
 The token budget is chosen after the first GPU session from measured throughput and the GPU
 budget, and the arithmetic is written here before the main run.
 
+**Token budget (fixed 2026-12-05, before any M5 run):** 4,800 steps × 524,288 tokens =
+**2,516,582,400 tokens** per run, with 200 warm-up steps and the cosine decay ending at step
+4,800, seed 1337 (the defaults in `gptk/train.py`; `scripts/gpu/m5.sh` spells them out).
+
+* Data: the 26 training shards hold 2,590,000,000 tokens, which give 2,529,290 windows of
+  1,024 targets (`TokenWindows`: windows never span shards and each token is a target at most
+  once; counted on the prepared data). A run uses 4,800 × 512 = 2,457,600 windows, 97.2% of
+  them, in one pass of the seeded order, so **no token is a training target twice**.
+* Time at the measured RTX 4090 throughput (R-007, R-013; micro-batch 16):
+  `torch.compile` baseline 127,129 tokens/s → 19,796 s = **5.5 h**; custom CUDA kernels in
+  eager mode 120,932 tokens/s → 20,810 s = **5.8 h** (measured with PyTorch attention; the custom
+  attention is timed in M3). Validation (every 250 steps, 2,048 windows) adds under 1%.
+* Cost per run: about $1.9–2.0 at $0.34/h (Community Cloud), about $4.9–5.2 at $0.89/h
+  (Secure Cloud). Two runs (baseline and custom kernels) fit the $30 cap either way.
+
 ## 7. Data
 
 FineWeb-Edu (Hugging Face `HuggingFaceFW/fineweb-edu`, `sample-10BT`, pinned revision), tokenized
@@ -272,3 +287,4 @@ copyright notice concerning the WikiHow text it contains (decision recorded 2026
 | 2026-12-03 | Section 8 added: ARC-Easy, PIQA and LAMBADA replace HellaSwag | HellaSwag's source repository was taken down after a copyright notice over its WikiHow-derived text; the project owner chose openly licensed tasks. Written before any model was scored |
 | 2026-12-03 | Pass rule (4.2): floor `floor_D · max(1, max abs r)` replaced by `err(round_D(r))`; factor 2 → 4; section 4.4 rewritten | Calibration with planted bugs and correct controls, before any kernel was written or tested. The old floor allowed about 12× PyTorch's bf16 error (bound 9.4e-2 vs PyTorch 7.8e-3 on GELU). Factor 2 rejected a correct chunked-sum fp32 LayerNorm (needed 2.09× on large-mean inputs). Approved by the project owner. Data: `results/m0/tolerance_calibration.txt` |
 | 2026-12-05 | Triton kernels live in `gptk/ops/triton_ops.py` (one module, like the other backends), not `gptk/triton_ops/`; the shared autograd wrappers are in `gptk/ops/_functions.py` | Matches the op registry's module layout. No change to any test, tolerance or metric |
+| 2026-12-05 | Section 6: token budget fixed at 2,516,582,400 tokens per run (4,800 steps) | Measured throughput (R-007, R-013) and the $30 cap; written before any M5 run. No change to any test, tolerance or metric |

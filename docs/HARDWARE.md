@@ -12,9 +12,20 @@ Notes:
 - HW-0 runs the CPU tests and the PyTorch reference model only. Nothing measured on it is a GPU performance claim.
 - HW-1 peaks were entered before first use, so that the session scripts can compute
   MFU. The measured columns were filled in on 2026-12-05 (results/2026-12-05-rtx4090/env.txt).
-  The 165.2 and 1008 figures are still to be checked against the whitepaper's own appendix
-  table (so far they come from a third-party copy of it); any correction is added as a dated
-  note here, not made silently.
+  The 165.2 and 1008 figures were at first taken from a third-party copy of the whitepaper.
+- **2026-12-05, check against the source:** the whitepaper (NVIDIA Ada GPU Architecture,
+  V2.02, downloaded from the link in the table; SHA-256 of the PDF `7cbe859b…0805ed1`), Appendix A,
+  Table 2 "GeForce RTX 4090 vs RTX 3090 Ti vs 2080 Ti" (pages 29–30), gives for the RTX 4090:
+  Peak BF16 Tensor TFLOPS with FP32 Accumulate **165.2**/330.4 (the second figure is with the
+  sparsity feature, footnote 2); Peak FP16 Tensor TFLOPS with FP16 Accumulate 330.3/660.6;
+  Memory Interface 384-bit, Memory Clock (Data Rate) 21 Gbps, Memory Bandwidth **1008 GB/sec**.
+  Both values used here are confirmed; nothing changes. Footnote 1: peak rates are based on the
+  GPU Boost Clock, **2520 MHz** for the RTX 4090.
+- HW-1: the SM clock is allowed to exceed the 2520 MHz boost clock the peak assumes
+  (`nvidia-smi` reports a maximum of 3105 MHz; 2520 MHz was read at the end of the first
+  throughput sweep). While it runs faster than 2520 MHz the real peak is higher, so MFU against
+  165.2 TFLOP/s can overstate efficiency by up to the clock ratio; the clocks recorded with each
+  result bound this.
 - HW-1 clocks are not locked (the pod does not allow it), so timings include boost-clock
   variation; the measured clocks are recorded with every result.
 - HW-1: 165.2 TFLOP/s is the GeForce rate for bf16 with fp32 accumulation (what cuBLAS and

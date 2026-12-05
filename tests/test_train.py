@@ -1,6 +1,10 @@
 import itertools
 import json
 import math
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -106,3 +110,54 @@ def test_resume_refuses_changed_training_settings(data_dir, tmp_path):
 def test_non_finite_loss_stops_the_run(data_dir, tmp_path):
     with pytest.raises(FloatingPointError):
         train(_cfg(data_dir, tmp_path / "r", lr=1e6, max_steps=50), log=lambda s: None)
+
+
+def _same_run(a, b):
+    keys = ("step", "loss", "lr", "grad_norm", "val_loss")
+    assert [[r.get(k) for k in keys] for r in a["history"]] == [
+        [r.get(k) for k in keys] for r in b["history"]
+    ]
+    for (n, x), (_, y) in zip(
+        a["model"].state_dict().items(), b["model"].state_dict().items(), strict=True
+    ):
+        assert torch.equal(x, y), n
+
+
+def test_ops_adamw_matches_torch_adamw(data_dir, tmp_path):
+    """The op-based optimizer with the `torch` backend is torch.optim.AdamW, bit for bit."""
+    torch.set_num_threads(1)
+    ref = train(_cfg(data_dir, tmp_path / "torch"), log=lambda s: None)
+    ops = train(_cfg(data_dir, tmp_path / "ops", adamw_backend="torch"), log=lambda s: None)
+    _same_run(ref, ops)
+
+
+def test_resume_across_optimizer_implementations(data_dir, tmp_path):
+    """A checkpoint from torch.optim.AdamW resumes under the op-based optimizer, exactly."""
+    torch.set_num_threads(1)
+    full = train(_cfg(data_dir, tmp_path / "full"), log=lambda s: None)
+    part1 = train(_cfg(data_dir, tmp_path / "split", stop_at=3, ckpt_every=100), log=lambda s: None)
+    part2 = train(_cfg(data_dir, tmp_path / "split", ckpt_every=100, adamw_backend="torch"),
+                  log=lambda s: None)  # fmt: skip
+    _same_run(full, {"history": part1["history"] + part2["history"], "model": part2["model"]})
+
+
+def test_fused_and_op_adamw_are_exclusive(data_dir, tmp_path):
+    with pytest.raises(ValueError, match="alternatives"):
+        train(_cfg(data_dir, tmp_path / "r", fused_adamw=True, adamw_backend="torch"),
+              log=lambda s: None)  # fmt: skip
+
+
+def test_resume_check_script_on_cpu(data_dir, tmp_path):
+    """scripts/resume_check.py end to end on the CPU, where resume is exact: it must pass."""
+    root = Path(__file__).resolve().parents[1]
+    extra = ["--device", "cpu", "--micro-batch", "4", "--seq-len", "32", "--batch-tokens",
+             "256", "--max-steps", "8", "--warmup-steps", "2", "--model",
+             json.dumps(TINY_MODEL)]  # fmt: skip
+    cmd = [sys.executable, str(root / "scripts" / "resume_check.py"), "--arm", "eager",
+           "--steps", "6", "--data", str(data_dir), "--out", str(tmp_path / "rc"), "--",
+           *extra]  # fmt: skip
+    env = {**os.environ, "OMP_NUM_THREADS": "1"}
+    p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, env=env)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert p.stdout.strip().endswith("PASS")
+    assert "max |c - a| 0.000e+00" in p.stdout
