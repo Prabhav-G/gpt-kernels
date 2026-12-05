@@ -25,6 +25,10 @@ gpu = [
 compat = [
     "transformers>=4.45",
 ]
+# README figures (scripts/make_figures.py).
+plots = [
+    "matplotlib>=3.8",
+]
 
 [dependency-groups]
 dev = [
