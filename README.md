@@ -25,7 +25,7 @@ Every reported number comes from a logged run in [RESULTS_LOG.md](RESULTS_LOG.md
 | M0: repository, CI, design document | done |
 | M1: PyTorch reference model, data pipeline, training loop | done (GPU baselines R-007) |
 | M2: elementwise and reduction kernels (CUDA + Triton) | kernels written, tested, sanitized and benchmarked (R-009 to R-013); profiling pending (counters blocked on Runpod, R-008) |
-| M3: GEMM study and FlashAttention-style attention | verified on the GPU (R-015 to R-020): every kernel test passes, sanitizers clean, 22/22 planted bugs caught. Triton attention within 10% of SDPA; Triton GEMM matches cuBLAS. Negative result: the CUDA attention is 13–25× slower than SDPA and needs a rewrite |
+| M3: GEMM study and FlashAttention-style attention | verified on the GPU (R-015 to R-020): every kernel test passes, sanitizers clean, 22/22 planted bugs caught. Triton attention within 10% of SDPA; Triton GEMM matches cuBLAS. Negative result: the CUDA attention was 13–25× slower than SDPA; rewritten, awaiting GPU re-verification |
 | M4: integration and equivalence test | test pre-registered ([docs/M4_EQUIVALENCE.md](docs/M4_EQUIVALENCE.md)): runs, endpoint, margin and decision rule fixed before any run; op-based AdamW wired into training |
 | M5: main training run and evaluation | token budget fixed (2.52B tokens per run, DESIGN.md section 6); launch and data-rebuild scripts ready; resume rehearsal passed on the GPU (R-021, R-022) |
 | M6: write-up | not started |
@@ -47,7 +47,9 @@ Measured so far (RTX 4090; every number traces to a row in RESULTS_LOG.md):
   backward 10% slower), and a whole training step with all-Triton ops reaches 119k tokens/s in
   eager mode. The autotuned Triton GEMM matches cuBLAS on the model's shapes; the hand-written
   CUDA GEMMs reach 3%, 18–20% and 49–70% of peak (tiled, register-blocked, `mma.sync`). The
-  CUDA attention is 13–25× slower than SDPA (a negative result; it needs a rewrite).
+  CUDA attention was 13–25× slower than SDPA (a negative result). It has since been rewritten
+  in the FlashAttention-2 style (scores kept in registers as `mma.sync` fragments); the rewrite
+  passes a lane-by-lane CPU emulation but is not yet measured on a GPU.
 - Runs with the custom kernels are bit-reproducible on the GPU, and resuming from a checkpoint
   is exact for them (R-021).
 

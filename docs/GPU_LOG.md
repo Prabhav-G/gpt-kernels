@@ -109,3 +109,20 @@ measured tokens/s the hours and cost of the main runs.
   it. Before M4: the CUDA attention runs at 40% of the model's throughput (R-018, R-020), so the
   `cuda` arm's ten-run budget would grow from about 15 to about 36 minutes per run unless the
   kernel is fixed first.
+
+### Session 3 (re-verify the rewritten CUDA attention, then M4): planned
+
+- **GPU:** RTX 4090 (HW-1) on a CUDA 13 host, Community Cloud at $0.34/h only (the owner's
+  decision for M4). No self-deletion: the pod is deleted by hand as soon as results are copied.
+- **Why step 2 is repeated:** the CUDA tensor-core attention was rewritten after session 2
+  (register-resident `mma.sync` fragments instead of WMMA through shared memory; see
+  `csrc/attention_tc.cu`). It has passed only a CPU emulation of its index math
+  (`tests/test_attention_tc_emulation.py`), so none of R-015 to R-020 applies to it. The
+  pre-registration requires every M3 correctness test to pass in the same session as M4.
+- **Work, in order:**
+  1. `scripts/gpu/env_check.sh`, then `scripts/gpu/data_on_pod.sh` in the background.
+  2. `scripts/gpu/m3.sh HW-1 <results>`: all tests, sanitizers, 22 planted bugs, attention and
+     GEMM benchmarks, throughput. A failure here stops the `cuda` arm (recorded as not run).
+  3. `scripts/gpu/m4.sh <results>`: the ten pre-registered runs and the analysis.
+- **Expected:** about 3.2 h, about $1.1, if the rewritten attention brings the `cuda` arm near
+  the Triton arm's speed (about 15 minutes per run); about 4.2 h ($1.4) if it does not.
