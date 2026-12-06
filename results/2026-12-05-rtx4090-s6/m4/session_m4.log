@@ -1,0 +1,13 @@
+== verify data 00:34:49
+27/27 shards match the manifest
+== skip torch_s1 (arm not run) 00:35:08
+== run cuda_s1 00:35:08
+== done cuda_s1: {"step": 199, "loss": 6.130566596984863, "lr": 6.004112230777436e-05, "grad_norm": 0.2723625898361206, "dt": 4.586562008131295, "tok_per_s": 114309.58505968413, 00:51:25
+== skip triton_s1 (arm not run) 00:51:25
+== skip torch_s2 (arm not run) 00:51:25
+== skip triton_s2 (arm not run) 00:51:25
+== skip torch_s3 (arm not run) 00:51:25
+== skip triton_s3 (arm not run) 00:51:25
+== skip torch_s1_repeat (arm not run) 00:51:25
+== analysis 00:51:25
+== done 00:51:25

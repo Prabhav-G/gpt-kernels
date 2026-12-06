@@ -24,8 +24,11 @@ to four; do not round numbers up or drop the qualifiers.
   time, with bit-reproducible runs and exact checkpoint resume for the custom kernels
   [R-021, R-029].
 - Ran two 2.52B-token GPT-2-small training runs (PyTorch and custom CUDA kernels) on rented
-  GPUs for $7.01 in total: final validation loss 3.3138 vs 3.3113, throughput 118k vs 110k
-  tokens/s (MFU 61% vs 57%) [R-030, R-031; GPU_LOG].
+  GPUs: final validation loss 3.3138 vs 3.3113, throughput 118k vs 110k tokens/s (MFU 61% vs
+  57%); GPU time for the whole project cost $7.41 [R-030, R-031; GPU_LOG].
+- Reproduced the project from a clean clone on a new machine: data rebuilt and checked against
+  its SHA-256 manifest, full test suite passed, and a logged training run repeated bit for bit
+  on a different host [R-032].
 - Pre-registered an equivalence test (±0.02 nats, 3 seeds) for the custom backends and reported
   the negative result: mean differences near zero, but equivalence not shown at that sample
   size [R-028].

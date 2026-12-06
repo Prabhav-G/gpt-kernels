@@ -34,8 +34,8 @@ R-030), with its raw output under [results/](results/). Negative results are rep
 | Equivalence after 200 steps (M4, 3 seeds) | mean loss difference vs PyTorch: CUDA −0.0044, Triton −0.0016 nats, but the 90% intervals do not fit the pre-registered ±0.02 margin: **equivalence not shown** for either | R-028 |
 | Trained model (M5, 2.52B tokens) | final validation loss: PyTorch 3.3138, CUDA kernels 3.3113 nats | R-030, R-031 |
 | Downstream evaluation (M5) | ARC-Easy acc 48.0% vs 47.2% (chance 25%); PIQA acc_norm 60.3% vs 61.3% (chance 50%); LAMBADA 18.7% vs 18.8%; each pair within each other's 95% interval | R-030, R-031 |
-| Reproducibility | runs on the custom kernels are bit-reproducible, and resuming from a checkpoint is exact for them | R-021, R-029 |
-| GPU cost | $7.01 for all sessions (about 19 hours on rented RTX 4090s) | [docs/GPU_LOG.md](docs/GPU_LOG.md) |
+| Reproducibility | runs on the custom kernels are bit-reproducible, and resuming from a checkpoint is exact for them; a fresh machine following the steps below rebuilt the data (27 / 27 shards match), passed the full test suite and repeated a logged 200-step run bit for bit on a second host | R-021, R-029, R-032 |
+| GPU cost | $7.41 for all sessions (about 20 hours on rented RTX 4090s) | [docs/GPU_LOG.md](docs/GPU_LOG.md) |
 
 For reference, the released GPT-2 small weights loaded into this model reproduce the Hugging
 Face logits (R-001) and score 38.2% ARC-Easy (acc_norm), 61.9% PIQA (acc_norm) and 32.6% LAMBADA
@@ -112,7 +112,7 @@ test suite covers all backends and any op can be switched at run time
 | M3: GEMM study and FlashAttention-style attention | done (R-015 to R-020, R-023, R-024, R-027) |
 | M4: integration and equivalence test | done (R-028), negative result: equivalence not shown with 3 seeds |
 | M5: main training runs and evaluation | done (R-029 to R-031) |
-| M6: write-up | this README, the figures and [docs/RESUME_BULLETS.md](docs/RESUME_BULLETS.md); a final reproduction on a fresh machine is pending |
+| M6: write-up and final reproduction | done: this README, the figures, [docs/RESUME_BULLETS.md](docs/RESUME_BULLETS.md) and a reproduction on a fresh machine (R-032) |
 
 ## Limitations
 

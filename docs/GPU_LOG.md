@@ -13,6 +13,7 @@ Every rented GPU session, with its cost. The running total is reported at each m
 | 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.196.11, CUDA 13.0) | 2.37 (03:08–05:30 UTC) | 0.34 | 0.79 | 1.48 | 75c6257 | Session 3: M3 re-verified for the rewritten CUDA attention (R-024, R-025), data rebuilt and verified, M4 runs 7 of 10 (R-026) before the GPU failed at 05:22 UTC (CUDA initialisation error). Pod started automatically when one was free (owner's instruction) and deleted after the failure. Cost = balance drop $9.24 → $8.45 read right after deletion |
 | 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.126.09, CUDA 13.0) | 2.0 (05:37–07:38 UTC), plus two pods of about 2 min each | 0.34 | 0.73 | 2.21 | 37f1d0b | Session 4: M3 re-verified on the new host with clean benchmarks (R-027), then the 3 M4 runs lost in session 3 (cuda_s3, triton_s3, torch_s1_repeat; deviation approved by the owner) and the final M4 analysis (R-028). The first two pods landed on the host that failed in session 3 (CUDA initialisation error) and were deleted at once; the third was placed with at least 32 vCPUs per GPU to avoid that host. Cost = balance drop $8.45 → $7.73 read right after deletion, including the two short pods |
 | 2026-12-05 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.196.11, CUDA 13.0) | about 13.4 (09:49–23:12 UTC), plus nine short pods (seven 4090s on faulty hosts, deleted within about 2 min each; one 3090 set up and used for a short check, under 30 min; one duplicate 3090 deleted at once) | 0.34 (3090: 0.22) | 4.80 | 7.01 | 7cfcbed | Session 5: checks (R-029), then the two M5 main runs on one pod, PyTorch baseline (R-030) and custom CUDA kernels (R-031), each followed by the evaluation. Cost = balance drop $7.71 → $2.91 read right after the pod was deleted, including all the short pods (the main pod alone: $7.57 → $2.91, $4.66) |
+| 2026-12-05 to 06 | Runpod (Community Cloud) | RTX 4090 (HW-1; driver 580.126.09, CUDA 13.0) | 1.16 (23:43–00:53 UTC) | 0.34 | 0.40 | 7.41 | 0d40000 | Session 6: M6 final reproduction (R-032): data rebuild, full test suite and M4 run cuda_s1 repeated, bit-identical to R-026. Health check passed on the first pod. Cost = balance drop $2.91 → $2.51 read right after deletion |
 
 ## Cost plan
 
@@ -201,3 +202,12 @@ measured tokens/s the hours and cost of the main runs.
   which is why the same hosts came back repeatedly. Every new pod is now checked for this within
   about 2 minutes (`nvidia-smi -q | grep "GPU Recovery Action"` and a `cuInit` call) and deleted
   if either check fails.
+
+
+### Session 6 (M6 final reproduction): done
+
+- **Plan:** one Community RTX 4090 at $0.34/h, about 1 h, about $0.35–0.50: `scripts/gpu/repro.sh`
+  (environment check, data rebuild and SHA-256 check, full test suite, M4 run cuda_s1 repeated).
+- **Outcome:** pod 23:43–00:53 UTC (1.16 h, $0.40). The health check passed on the first pod
+  (GPU Recovery Action None, `cuInit` 0). Data rebuild 23:46–00:16, tests 00:16–00:35, cuda_s1
+  00:35–00:51. The log matches R-026 bit for bit (R-032). Running total $7.41 of the $30 cap.
